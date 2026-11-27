@@ -1,0 +1,29 @@
+{
+  "name": "taxi-app",
+  "private": true,
+  "version": "2.0.0",
+  "packageManager": "npm@11.6.2",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev --parallel",
+    "ci": "npm run typecheck && npm test",
+    "typecheck": "turbo run typecheck --filter=@taxi/shared --filter=@taxi/frontend --filter=@taxi/driver-pwa --filter=@taxi/client-pwa --filter=@taxi/super-admin --filter=@taxi/backend",
+    "test": "turbo run test --filter=@taxi/frontend --filter=@taxi/backend --filter=@taxi/driver-pwa --filter=@taxi/client-pwa --filter=@taxi/super-admin",
+    "test:unit": "turbo run test:unit --filter=@taxi/frontend --filter=@taxi/backend --filter=@taxi/driver-pwa --filter=@taxi/client-pwa --filter=@taxi/super-admin",
+    "test:integration": "npm run test:integration --workspace=@taxi/backend",
+    "docker:build": "docker-compose build",
+    "docker:up": "docker-compose up --build",
+    "docker:down": "docker-compose down --remove-orphans",
+    "prisma:push": "npm run prisma:push --workspace=@taxi/backend",
+    "prisma:seed": "npm run prisma:seed --workspace=@taxi/backend"
+  },
+  "devDependencies": {
+    "@types/node": "^24.5.2",
+    "turbo": "^2.0.12",
+    "typescript": "^5.7.3"
+  }
+}

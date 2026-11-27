@@ -1,0 +1,377 @@
+:root {
+  --color-warning-bg: rgba(255, 181, 71, 0.18);
+  --color-warning-text: #ffe7bb;
+  --color-success-bg: rgba(29, 158, 117, 0.18);
+  --color-success-text: #d9fff0;
+  color-scheme: light;
+  font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+  line-height: 1.4;
+  font-weight: 400;
+  background:
+    radial-gradient(circle at top left, rgba(44, 192, 196, 0.22), transparent 32%),
+    radial-gradient(circle at top right, rgba(255, 181, 71, 0.28), transparent 28%),
+    linear-gradient(180deg, #081521 0%, #102033 52%, #1d3243 100%);
+  color: #f4f8fb;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: 0;
+}
+
+.auth-shell,
+.app-shell {
+  min-height: 100vh;
+  padding: 24px;
+}
+
+.offline-banner {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(100%, 960px);
+  margin: 0 auto;
+  padding: 12px 18px;
+  border-radius: 0 0 18px 18px;
+  backdrop-filter: blur(14px);
+}
+
+.offline-banner-warning {
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
+}
+
+.offline-banner-success {
+  background: var(--color-success-bg);
+  color: var(--color-success-text);
+}
+
+.offline-banner-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: currentColor;
+  box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.06);
+}
+
+.auth-shell {
+  display: grid;
+  place-items: center;
+}
+
+.auth-card,
+.panel,
+.hero-panel {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(7, 20, 34, 0.76);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 22px 60px rgba(3, 12, 23, 0.34);
+}
+
+.auth-card {
+  width: min(100%, 420px);
+  padding: 28px;
+  border-radius: 28px;
+}
+
+.auth-demo {
+  display: grid;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.eyebrow {
+  display: inline-flex;
+  margin-bottom: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  color: #8de1d8;
+}
+
+.auth-card h1,
+.hero-panel h1,
+.panel h2,
+.panel h3 {
+  margin: 0;
+}
+
+.muted {
+  color: rgba(244, 248, 251, 0.72);
+}
+
+.stack {
+  display: grid;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+}
+
+.field input {
+  width: 100%;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.08);
+  color: inherit;
+  padding: 14px 16px;
+}
+
+.field-error {
+  color: #ffb3a1;
+}
+
+.primary-button,
+.secondary-button,
+.danger-button,
+.ghost-button {
+  border-radius: 999px;
+  padding: 14px 18px;
+  transition: transform 160ms ease, opacity 160ms ease;
+}
+
+.primary-button:disabled,
+.secondary-button:disabled,
+.danger-button:disabled,
+.ghost-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.primary-button {
+  background: linear-gradient(135deg, #ffd166 0%, #ff944d 100%);
+  color: #16212f;
+  font-weight: 700;
+}
+
+.secondary-button {
+  background: rgba(141, 225, 216, 0.18);
+  color: #dffbf7;
+  border: 1px solid rgba(141, 225, 216, 0.26);
+}
+
+.danger-button {
+  background: rgba(255, 96, 96, 0.18);
+  color: #ffd9d9;
+  border: 1px solid rgba(255, 96, 96, 0.26);
+}
+
+.ghost-button {
+  background: transparent;
+  color: inherit;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.app-shell {
+  display: grid;
+  gap: 16px;
+  width: min(100%, 960px);
+  margin: 0 auto;
+}
+
+.hero-panel {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px;
+  border-radius: 30px;
+}
+
+.status-pills,
+.actions-row,
+.metrics,
+.grid {
+  display: grid;
+  gap: 12px;
+}
+
+.status-pills {
+  justify-items: end;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 124px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 0.86rem;
+}
+
+.pill-disponibil,
+.pill-connected {
+  background: rgba(109, 225, 164, 0.18);
+  color: #d5ffe4;
+}
+
+.pill-pending_response,
+.pill-connecting {
+  background: rgba(255, 209, 102, 0.18);
+  color: #ffeebf;
+}
+
+.pill-driver_on_way,
+.pill-in_cursa {
+  background: rgba(118, 182, 255, 0.18);
+  color: #d7ebff;
+}
+
+.pill-offline,
+.pill-disconnected {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.grid {
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+
+.panel {
+  padding: 22px;
+  border-radius: 26px;
+}
+
+.accent-panel {
+  background:
+    radial-gradient(circle at top right, rgba(255, 181, 71, 0.18), transparent 30%),
+    rgba(7, 20, 34, 0.76);
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.actions-row {
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+}
+
+.metrics {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 18px 0 0;
+}
+
+.metrics div {
+  padding: 14px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.metrics dt {
+  color: rgba(244, 248, 251, 0.68);
+  font-size: 0.86rem;
+}
+
+.metrics dd {
+  margin: 6px 0 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.offer-card,
+.ride-card,
+.empty-state {
+  display: grid;
+  gap: 12px;
+}
+
+.offer-badge {
+  display: inline-flex;
+  width: fit-content;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: rgba(141, 225, 216, 0.18);
+  color: #dffbf7;
+  font-size: 0.82rem;
+}
+
+.countdown {
+  font-size: clamp(2.2rem, 8vw, 3.8rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.footer-panel {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.compact-stack {
+  gap: 14px;
+}
+
+.status-copy {
+  display: grid;
+  gap: 10px;
+}
+
+.skeleton-line {
+  height: 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.skeleton-line.short {
+  width: 40%;
+}
+
+@media (max-width: 760px) {
+  .offline-banner {
+    width: calc(100% - 24px);
+    margin-top: 8px;
+  }
+
+  .app-shell,
+  .auth-shell {
+    padding: 16px;
+  }
+
+  .hero-panel,
+  .footer-panel,
+  .actions-row {
+    grid-auto-flow: row;
+    display: grid;
+  }
+
+  .grid,
+  .metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .status-pills {
+    justify-items: start;
+  }
+}

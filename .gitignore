@@ -1,0 +1,21 @@
+node_modules
+dist
+.turbo
+.DS_Store
+coverage
+
+# Local environment files may contain credentials. Keep checked-in templates.
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Runtime uploads and database snapshots contain private operational data.
+apps/backend/storage/
+backups/
+
+apps/*/node_modules
+apps/*/dist
+packages/*/node_modules
+packages/*/dist
+

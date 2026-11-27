@@ -1,0 +1,20 @@
+[Unit]
+Description=Taxi application backend API
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/var/www/taxi/apps/backend
+ExecStart=/opt/node-v24.21.0-linux-x64/bin/node --env-file=/var/www/taxi/apps/backend/.env dist/index.js
+Restart=on-failure
+RestartSec=5
+Environment=NODE_ENV=production
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

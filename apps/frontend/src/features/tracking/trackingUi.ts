@@ -1,0 +1,16 @@
+export const publicTrackingCopy = {
+  title: 'Tracking public client',
+  description: 'Link public pentru urmărirea cursei în timp real, fără autentificare.',
+  loading: 'Se încarcă tracking-ul public pentru această cursă...',
+  unavailableTitle: 'Tracking indisponibil',
+  expiredDescription: 'Linkul public de urmărire a expirat sau nu mai este valid.',
+  expiredMessage: 'Cursa nu mai poate fi urmărită prin acest token public.',
+  fetchErrorDescription: 'Datele publice despre cursă nu au putut fi încărcate.',
+  emptyState: 'Nu există date publice de tracking pentru această cursă.',
+  generatedLinkEmptyState: 'Generează linkul public pentru a-l trimite clientului.',
+  inactiveRideEmptyState: 'Tracking-ul public este disponibil doar pentru curse active.',
+  detailsCardTitle: 'Detalii cursă',
+  detailsCardDescription: 'Status live, distanță și estimări curente.',
+  liveLocationCardTitle: 'Poziție live',
+  liveLocationCardDescription: 'Ultima coordonată disponibilă a șoferului.',
+} as const;

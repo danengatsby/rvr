@@ -1,0 +1,20 @@
+node_modules
+**/node_modules
+dist
+**/dist
+.git
+.github
+.turbo
+coverage
+**/coverage
+*.log
+npm-debug.log*
+
+# Never send local credentials or runtime/customer data to Docker builds.
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.*.example
+apps/backend/storage
+backups
+

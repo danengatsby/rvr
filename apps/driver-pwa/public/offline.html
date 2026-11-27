@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Taxi Driver Offline</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+        background:
+          radial-gradient(circle at top left, rgba(29, 158, 117, 0.22), transparent 32%),
+          linear-gradient(180deg, #0a1621 0%, #132334 100%);
+        color: #f4f8fb;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+      }
+
+      main {
+        width: min(100%, 420px);
+        text-align: center;
+        padding: 32px 28px;
+        border-radius: 28px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(7, 20, 34, 0.78);
+        box-shadow: 0 22px 60px rgba(3, 12, 23, 0.34);
+      }
+
+      .icon {
+        font-size: 3rem;
+        margin-bottom: 18px;
+      }
+
+      h1 {
+        margin: 0 0 12px;
+      }
+
+      p {
+        margin: 0;
+        color: rgba(244, 248, 251, 0.78);
+      }
+
+      button {
+        margin-top: 24px;
+        padding: 14px 20px;
+        border: 0;
+        border-radius: 999px;
+        font: inherit;
+        font-weight: 700;
+        color: #102033;
+        background: #1d9e75;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="icon">⊗</div>
+      <h1>Fără conexiune la internet</h1>
+      <p>Locațiile GPS sunt salvate local și se vor sincroniza automat imediat ce revii online.</p>
+      <button type="button" onclick="window.location.reload()">Reîncarcă pagina</button>
+    </main>
+  </body>
+  </html>

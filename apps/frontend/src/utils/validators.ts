@@ -1,0 +1,16 @@
+export {
+  driverSchema,
+  loginSchema,
+  superAdminCommercialUpdateSchema,
+  rideCreateSchema,
+  tenantRegistrationSchema,
+  tenantSettingsUpdateSchema,
+  vehicleSchema,
+  type DriverSchema,
+  type LoginSchema,
+  type RideCreateSchema,
+  type SuperAdminCommercialUpdateSchema,
+  type TenantRegistrationSchema,
+  type TenantSettingsUpdateSchema,
+  type VehicleSchema,
+} from '@taxi/shared';
