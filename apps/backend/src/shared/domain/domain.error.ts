@@ -10,8 +10,8 @@ export class DomainError extends Error {
 }
 
 export class DomainValidationError extends DomainError {
-  constructor(message: string) {
-    super(message, 'DOMAIN_VALIDATION_ERROR', 400);
+  constructor(message: string, code = 'DOMAIN_VALIDATION_ERROR') {
+    super(message, code, 400);
   }
 }
 

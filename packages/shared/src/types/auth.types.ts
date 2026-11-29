@@ -29,3 +29,10 @@ export type AuthSession = {
   accessToken: string;
   user: AuthUser;
 };
+
+/** Which demo logins the backend currently accepts; clients show demo buttons only for these. */
+export type DemoLoginOptions = {
+  admin: boolean;
+  driver: boolean;
+  superAdmin: boolean;
+};

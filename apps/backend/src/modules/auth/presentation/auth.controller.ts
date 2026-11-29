@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from 'express';
-import { changePasswordSchema, loginSchema, tenantRegistrationSchema } from '@taxi/shared';
+import { changePasswordSchema, loginSchema, tenantRegistrationSchema, type DemoLoginOptions } from '@taxi/shared';
 import { createChangePasswordUseCase } from '@/modules/auth/application/use-cases/change-password.use-case';
 import { createDemoLoginUseCase } from '@/modules/auth/application/use-cases/demo-login.use-case';
 import { createLoginUseCase } from '@/modules/auth/application/use-cases/login.use-case';
@@ -123,6 +123,16 @@ export const authController = {
     } catch (error) {
       next(error);
     }
+  },
+
+  demoOptions(_request: Request, response: Response) {
+    const data: DemoLoginOptions = {
+      admin: env.DEMO_ADMIN_LOGIN_ENABLED ?? false,
+      driver: env.DEMO_DRIVER_LOGIN_ENABLED ?? false,
+      superAdmin: env.DEMO_SUPER_ADMIN_LOGIN_ENABLED ?? false,
+    };
+
+    response.json({ data });
   },
 
   async demoLogin(request: Request, response: Response, next: NextFunction) {

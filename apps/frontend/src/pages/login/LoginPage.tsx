@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -32,6 +33,15 @@ export const LoginPage = () => {
   const [errorMessage, setErrorMessage] = useState('');
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const persistedTenantSlug = apiService.getPersistedTenantSlug() ?? '';
+  // The build flag only allows the button; the backend decides whether demo login actually works.
+  const demoOptionsQuery = useQuery({
+    queryKey: ['auth', 'demo-options'],
+    queryFn: () => apiService.getDemoOptions(),
+    enabled: Boolean(demoCredentials),
+    staleTime: Infinity,
+    retry: false,
+  });
+  const isDemoAvailable = Boolean(demoCredentials && demoOptionsQuery.data?.admin);
   useDocumentTitle(buildDocumentTitle(loginRoute.title));
   const loginForm = useForm<LoginSchema>({
     resolver: zodResolver(loginSchema),
@@ -90,7 +100,7 @@ export const LoginPage = () => {
             Creează organizație
           </button>
         </div>
-        {mode === 'login' && demoCredentials ? (
+        {mode === 'login' && demoCredentials && isDemoAvailable ? (
           <div className="login-demo">
             <p className="muted">Ai acces rapid la contul admin de demo.</p>
             <Button
@@ -121,6 +131,7 @@ export const LoginPage = () => {
             className="stack"
             onSubmit={handleSubmit(async (values) => {
               try {
+                setErrorMessage('');
                 await login(values);
                 const from = (location.state as { from?: string } | null)?.from ?? getAppPagePath('dashboard');
                 navigate(from, { replace: true });
@@ -158,6 +169,7 @@ export const LoginPage = () => {
             className="stack"
             onSubmit={handleTenantSubmit(async (values) => {
               try {
+                setErrorMessage('');
                 await registerOrganization(values);
                 navigate(getAppPagePath('dashboard'), { replace: true });
               } catch (error) {

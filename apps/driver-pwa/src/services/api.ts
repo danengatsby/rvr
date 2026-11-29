@@ -1,5 +1,6 @@
 import axios from 'axios';
-import type { AuthSession, DriverRecord, LoginPayload, NotificationRecord, RideRecord } from '@taxi/shared';
+import { NETWORK_ERROR_MESSAGE_RO, resolveApiErrorMessage } from '@taxi/shared';
+import type { AuthSession, DemoLoginOptions, DriverRecord, LoginPayload, NotificationRecord, RideRecord } from '@taxi/shared';
 import { useAuthStore } from '@/store/authStore';
 import type { PushSubscriptionPayload } from '@/services/push-notifications';
 
@@ -38,12 +39,11 @@ let refreshPromise: Promise<AuthSession | null> | null = null;
 
 const toErrorMessage = (error: unknown, fallback: string) => {
   if (axios.isAxiosError(error)) {
-    const message =
-      (typeof error.response?.data?.message === 'string' && error.response.data.message) ||
-      (typeof error.response?.data?.code === 'string' && error.response.data.code) ||
-      error.message;
+    if (!error.response) {
+      return new Error(NETWORK_ERROR_MESSAGE_RO);
+    }
 
-    return new Error(message || fallback);
+    return new Error(resolveApiErrorMessage(error.response.data, error.response.status) ?? fallback);
   }
 
   return error instanceof Error ? error : new Error(fallback);
@@ -99,6 +99,11 @@ api.interceptors.response.use(
 export const apiService = {
   async restoreSession(): Promise<AuthSession | null> {
     return refreshAccessToken();
+  },
+
+  async getDemoOptions(): Promise<DemoLoginOptions> {
+    const response = await api.get<{ data: DemoLoginOptions }>('/api/auth/demo-options');
+    return response.data.data;
   },
 
   async demoDriverLogin(): Promise<AuthSession> {

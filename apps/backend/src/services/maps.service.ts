@@ -72,7 +72,7 @@ const geocodeWithGoogle = async (address: string): Promise<LatLng> => {
   }
 
   if (payload.status === 'ZERO_RESULTS') {
-    throw new DomainValidationError(`Could not geocode address "${address}"`);
+    throw new DomainValidationError(`Could not geocode address "${address}"`, 'ADDRESS_NOT_FOUND');
   }
 
   throw new Error(`Google geocoding failed with status ${payload.status ?? 'UNKNOWN'}`);
@@ -102,7 +102,7 @@ const estimateRouteWithGoogle = async (origin: LatLng, destination: LatLng): Pro
   }
 
   if (payload.status === 'ZERO_RESULTS') {
-    throw new DomainValidationError('Could not estimate route for the provided coordinates');
+    throw new DomainValidationError('Could not estimate route for the provided coordinates', 'ROUTE_NOT_FOUND');
   }
 
   throw new Error(`Google directions failed with status ${payload.status ?? 'UNKNOWN'}`);

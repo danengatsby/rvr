@@ -10,7 +10,7 @@ export const calculateRideMoney = (
   rideDate = new Date()
 ): Result<Money, DomainValidationError> => {
   if (!zone) {
-    return err(new DomainValidationError('No active tariff zone configured'));
+    return err(new DomainValidationError('No active tariff zone configured', 'TARIFF_ZONE_NOT_CONFIGURED'));
   }
 
   const hour = rideDate.getHours();

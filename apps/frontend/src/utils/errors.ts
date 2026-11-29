@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { NETWORK_ERROR_MESSAGE_RO, resolveApiErrorMessage } from '@taxi/shared';
 
 type ErrorPayload = {
   message?: string;
@@ -7,7 +8,11 @@ type ErrorPayload = {
 
 export const getErrorMessage = (error: unknown, fallback = 'A apărut o eroare neașteptată.') => {
   if (axios.isAxiosError<ErrorPayload>(error)) {
-    return error.response?.data?.message ?? error.response?.data?.code ?? error.message ?? fallback;
+    if (!error.response) {
+      return NETWORK_ERROR_MESSAGE_RO;
+    }
+
+    return resolveApiErrorMessage(error.response.data, error.response.status) ?? fallback;
   }
 
   if (error instanceof Error) {

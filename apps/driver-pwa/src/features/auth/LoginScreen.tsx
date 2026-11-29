@@ -1,12 +1,21 @@
 import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { loginSchema, type LoginSchema } from '@taxi/shared';
 import { useForm } from 'react-hook-form';
 import { useAuth } from '@/hooks/useAuth';
+import { apiService } from '@/services/api';
 
 export const LoginScreen = () => {
   const { login, demoDriverLogin, isLoggingIn, isDemoDriverLoggingIn } = useAuth();
   const [errorMessage, setErrorMessage] = useState('');
+  // Show the demo shortcut only when the backend accepts demo driver logins (never in production).
+  const demoOptionsQuery = useQuery({
+    queryKey: ['auth', 'demo-options'],
+    queryFn: () => apiService.getDemoOptions(),
+    staleTime: Infinity,
+    retry: false,
+  });
   const {
     register,
     handleSubmit,
@@ -22,28 +31,30 @@ export const LoginScreen = () => {
         <span className="eyebrow">Taxi Driver</span>
         <h1>Intră în tura de lucru</h1>
         <p className="muted">Autentificarea se face cu același cont de șofer folosit în platforma centrală.</p>
-        <div className="auth-demo">
-          <p className="muted">Ai acces rapid la contul demo de șofer.</p>
-          <button
-            className="secondary-button"
-            type="button"
-            disabled={isLoggingIn || isDemoDriverLoggingIn}
-            onClick={async () => {
-              try {
-                reset({
-                  email: 'mihai@taxi.local',
-                  password: '',
-                });
-                setErrorMessage('');
-                await demoDriverLogin();
-              } catch (error) {
-                setErrorMessage(error instanceof Error ? error.message : 'Autentificarea demo pentru șofer a eșuat.');
-              }
-            }}
-          >
-            {isDemoDriverLoggingIn ? 'Se autentifică șoferul...' : 'Intră ca șofer'}
-          </button>
-        </div>
+        {demoOptionsQuery.data?.driver ? (
+          <div className="auth-demo">
+            <p className="muted">Ai acces rapid la contul demo de șofer.</p>
+            <button
+              className="secondary-button"
+              type="button"
+              disabled={isLoggingIn || isDemoDriverLoggingIn}
+              onClick={async () => {
+                try {
+                  reset({
+                    email: 'mihai@taxi.local',
+                    password: '',
+                  });
+                  setErrorMessage('');
+                  await demoDriverLogin();
+                } catch (error) {
+                  setErrorMessage(error instanceof Error ? error.message : 'Autentificarea demo pentru șofer a eșuat.');
+                }
+              }}
+            >
+              {isDemoDriverLoggingIn ? 'Se autentifică șoferul...' : 'Intră ca șofer'}
+            </button>
+          </div>
+        ) : null}
         <form
           className="stack"
           onSubmit={handleSubmit(async (values) => {

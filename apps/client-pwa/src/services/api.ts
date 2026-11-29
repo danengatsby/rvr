@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { NETWORK_ERROR_MESSAGE_RO, resolveApiErrorMessage } from '@taxi/shared';
 import type {
   ClientAuthSession,
   ClientRecord,
@@ -28,8 +29,12 @@ api.interceptors.request.use((config) => {
 });
 
 const toError = (error: unknown, fallback: string) => {
-  if (axios.isAxiosError<{ message?: string; code?: string }>(error)) {
-    return new Error(error.response?.data?.message ?? error.response?.data?.code ?? error.message ?? fallback);
+  if (axios.isAxiosError(error)) {
+    if (!error.response) {
+      return new Error(NETWORK_ERROR_MESSAGE_RO);
+    }
+
+    return new Error(resolveApiErrorMessage(error.response.data, error.response.status) ?? fallback);
   }
 
   return error instanceof Error ? error : new Error(fallback);

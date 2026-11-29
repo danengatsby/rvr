@@ -93,7 +93,7 @@ export const tenantMiddleware = (request: Request, response: Response, next: Nex
     });
 
     if (!organization) {
-      response.status(404).json({ error: 'Organization not found' });
+      response.status(404).json({ code: 'ORGANIZATION_NOT_FOUND', message: 'Organization not found' });
       return;
     }
 
