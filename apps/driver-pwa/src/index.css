@@ -375,3 +375,172 @@ button {
     justify-items: start;
   }
 }
+
+/* Ride details: payment, notes, client, navigation and call */
+.ride-details {
+  display: grid;
+  gap: 12px;
+}
+
+.payment-callout {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(141, 225, 216, 0.12);
+  border: 1px solid rgba(141, 225, 216, 0.24);
+}
+
+/* Cash is the case where the driver must act, so it stands out. */
+.payment-callout-cash {
+  background: rgba(255, 181, 71, 0.16);
+  border-color: rgba(255, 181, 71, 0.45);
+}
+
+.payment-label,
+.detail-label {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgba(244, 248, 251, 0.7);
+}
+
+.ride-notes,
+.client-line {
+  display: grid;
+  gap: 4px;
+}
+
+.ride-notes p {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  white-space: pre-wrap;
+}
+
+.action-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+}
+
+.link-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(141, 225, 216, 0.18);
+  border: 1px solid rgba(141, 225, 216, 0.26);
+  color: #dffbf7;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.link-button-call {
+  background: rgba(29, 158, 117, 0.3);
+  border-color: rgba(29, 158, 117, 0.55);
+}
+
+.action-hint {
+  margin: 0;
+  font-size: 0.86rem;
+}
+
+.waiting-note {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--color-success-bg);
+  color: var(--color-success-text);
+}
+
+/* Ride chat with dispatch */
+.chat-panel {
+  display: grid;
+  gap: 12px;
+}
+
+.chat-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  font-size: 1.05rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.chat-toggle-icon {
+  margin-left: auto;
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+
+.chat-unread {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ffd166 0%, #ff944d 100%);
+  color: #16212f;
+  font-size: 0.8rem;
+}
+
+.chat-body {
+  display: grid;
+  gap: 10px;
+}
+
+.chat-messages {
+  display: grid;
+  gap: 8px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.chat-message {
+  justify-self: start;
+  max-width: 85%;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.chat-message-own {
+  justify-self: end;
+  background: rgba(141, 225, 216, 0.2);
+}
+
+.chat-message p {
+  margin: 2px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.chat-meta {
+  font-size: 0.76rem;
+  color: rgba(244, 248, 251, 0.65);
+}
+
+.chat-compose {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+
+.chat-compose input {
+  min-width: 0;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.08);
+  color: inherit;
+  padding: 12px 14px;
+  font: inherit;
+}

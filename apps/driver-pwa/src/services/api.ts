@@ -224,6 +224,15 @@ export const apiService = {
     }
   },
 
+  async markArrived(rideId: string): Promise<RideRecord> {
+    try {
+      const response = await api.post<{ data: RideRecord }>(`/api/driver/rides/${rideId}/arrived`);
+      return response.data.data;
+    } catch (error) {
+      throw toErrorMessage(error, 'Nu am putut anunța sosirea.');
+    }
+  },
+
   async startRide(rideId: string): Promise<RideRecord> {
     try {
       const response = await api.post<{ data: RideRecord }>(`/api/driver/rides/${rideId}/start`);

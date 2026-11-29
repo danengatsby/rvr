@@ -57,3 +57,15 @@ export const emitSocketAck = <TPayload>(event: string, payload: TPayload) =>
       reject(new Error(response?.error ?? 'Operațiunea realtime a eșuat.'));
     });
   });
+
+/** Ride chat with dispatch; the server checks the ride is assigned to this driver. */
+export const createChatSocket = (rideId: string, token: string) =>
+  io(socketBaseUrl ? `${socketBaseUrl}/chat` : '/chat', {
+    autoConnect: false,
+    transports: ['websocket'],
+    withCredentials: true,
+    auth: {
+      rideId,
+      token,
+    },
+  });

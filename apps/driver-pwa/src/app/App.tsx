@@ -3,6 +3,8 @@ import { QueryClient, QueryClientProvider, useMutation, useQuery, useQueryClient
 import type { DriverRecord, NotificationRecord } from '@taxi/shared';
 import { registerSW } from 'virtual:pwa-register';
 import { OfflineBanner } from '@/features/OfflineBanner';
+import { RideChat } from '@/features/ride/RideChat';
+import { RideDetails } from '@/features/ride/RideDetails';
 import { LoginScreen } from '@/features/auth/LoginScreen';
 import { useAuth } from '@/hooks/useAuth';
 import { useDriverRealtime } from '@/hooks/useDriverRealtime';
@@ -100,6 +102,22 @@ const DriverWorkspace = ({ networkStatus }: { networkStatus: NetworkStatusState 
     };
   }, [offerExpiresAt]);
 
+  const arrivedAt = activeRide?.status === 'DRIVER_ON_WAY' ? activeRide.arrivedAt : undefined;
+  const [waitingNow, setWaitingNow] = useState(Date.now());
+
+  useEffect(() => {
+    if (!arrivedAt) {
+      return;
+    }
+
+    setWaitingNow(Date.now());
+    const timer = window.setInterval(() => setWaitingNow(Date.now()), 30_000);
+
+    return () => {
+      window.clearInterval(timer);
+    };
+  }, [arrivedAt]);
+
   const acceptMutation = useMutation({
     mutationFn: () => apiService.acceptRide(activeRide!.id),
     onSuccess: async () => {
@@ -125,6 +143,17 @@ const DriverWorkspace = ({ networkStatus }: { networkStatus: NetworkStatusState 
     },
     onError: (error) => {
       setActionError(error instanceof Error ? error.message : 'Nu am putut respinge cursa.');
+    },
+  });
+
+  const arrivedMutation = useMutation({
+    mutationFn: () => apiService.markArrived(activeRide!.id),
+    onSuccess: async () => {
+      setActionError('');
+      await queryClient.invalidateQueries({ queryKey: ['driver-active-ride'] });
+    },
+    onError: (error) => {
+      setActionError(error instanceof Error ? error.message : 'Nu am putut anunța sosirea.');
     },
   });
 
@@ -159,6 +188,7 @@ const DriverWorkspace = ({ networkStatus }: { networkStatus: NetworkStatusState 
   const remainingOfferSeconds = offerExpiresAt
     ? Math.max(0, Math.ceil((new Date(offerExpiresAt).getTime() - countdownNow) / 1000))
     : 0;
+  const waitingMinutes = arrivedAt ? Math.max(0, Math.floor((waitingNow - new Date(arrivedAt).getTime()) / 60_000)) : 0;
 
   const driver = driverQuery.data;
 
@@ -276,6 +306,7 @@ const DriverWorkspace = ({ networkStatus }: { networkStatus: NetworkStatusState 
               <p className="muted">
                 {formatCurrency(activeRide.price)} • {activeRide.distanceKm.toFixed(1)} km • {activeRide.durationMin} min
               </p>
+              <RideDetails ride={activeRide} showActions={false} />
               <div className="countdown">{remainingOfferSeconds}s</div>
               <div className="actions-row">
                 <button className="primary-button" disabled={acceptMutation.isPending} onClick={() => acceptMutation.mutate()}>
@@ -288,13 +319,36 @@ const DriverWorkspace = ({ networkStatus }: { networkStatus: NetworkStatusState 
             </div>
           ) : (
             <div className="ride-card">
-              <span className="offer-badge">{activeRide.status === 'DRIVER_ON_WAY' ? 'Spre client' : 'În cursă'}</span>
+              <span className="offer-badge">
+                {activeRide.status === 'IN_PROGRESS' ? 'În cursă' : arrivedAt ? 'Ai ajuns — aștepți clientul' : 'Spre client'}
+              </span>
               <h3>{activeRide.pickupAddress}</h3>
               <p className="muted">Destinație: {activeRide.dropoffAddress}</p>
               <p className="muted">Valoare estimată: {formatCurrency(activeRide.price)}</p>
+              <RideDetails ride={activeRide} />
+              {arrivedAt ? (
+                <p className="waiting-note">
+                  Ai anunțat sosirea la{' '}
+                  {new Date(arrivedAt).toLocaleTimeString('ro-RO', { hour: '2-digit', minute: '2-digit' })}
+                  {waitingMinutes > 0 ? ` · aștepți de ${waitingMinutes} min` : ''}. Clientul a fost anunțat în aplicație.
+                </p>
+              ) : null}
               <div className="actions-row">
+                {activeRide.status === 'DRIVER_ON_WAY' && !arrivedAt ? (
+                  <button
+                    className="primary-button"
+                    disabled={arrivedMutation.isPending}
+                    onClick={() => arrivedMutation.mutate()}
+                  >
+                    {arrivedMutation.isPending ? 'Se anunță...' : 'Am ajuns'}
+                  </button>
+                ) : null}
                 {activeRide.status === 'DRIVER_ON_WAY' ? (
-                  <button className="primary-button" disabled={startMutation.isPending} onClick={() => startMutation.mutate()}>
+                  <button
+                    className={arrivedAt ? 'primary-button' : 'secondary-button'}
+                    disabled={startMutation.isPending}
+                    onClick={() => startMutation.mutate()}
+                  >
                     Client preluat
                   </button>
                 ) : null}
@@ -369,6 +423,10 @@ const DriverWorkspace = ({ networkStatus }: { networkStatus: NetworkStatusState 
           )}
         </article>
       </section>
+
+      {activeRide && accessToken && activeRide.status !== 'ASSIGNED' ? (
+        <RideChat rideId={activeRide.id} accessToken={accessToken} currentUserId={user?.id} />
+      ) : null}
 
       <section className="panel footer-panel">
         <div>
