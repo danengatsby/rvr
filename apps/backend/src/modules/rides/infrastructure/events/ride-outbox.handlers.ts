@@ -1,3 +1,4 @@
+import { cardPreauthService } from '@/modules/payments/card-preauth.service';
 import type { DatabaseClient } from '@/config/database';
 import { driversRepository } from '@/repositories/drivers.repository';
 import { paymentsRepository } from '@/repositories/payments.repository';
@@ -164,7 +165,17 @@ export const handleRideCompletedOutboxEvent = async (event: RideCompletedOutboxE
     return undefined;
   }
 
-  await paymentsRepository.createForRide(event.payload.rideId, event.payload.price, 'CARD', db);
+  // Pre-authorized card rides are captured here (a Stripe error throws, so the event is retried);
+  // every other ride gets a payment record for its own method (cash/voucher are settled offline).
+  const capturedPreauthorization = await cardPreauthService.captureForCompletedRide(
+    event.payload.rideId,
+    event.payload.price,
+    db
+  );
+
+  if (!capturedPreauthorization) {
+    await paymentsRepository.createForRide(event.payload.rideId, event.payload.price, ride.paymentMethod ?? 'CASH', db);
+  }
   const driver = event.payload.driverId ? await driversRepository.findById(event.payload.driverId, db) : null;
 
   if (event.payload.driverId) {
@@ -193,7 +204,20 @@ export const handleRideCompletedOutboxEvent = async (event: RideCompletedOutboxE
     db
   );
 
-  return [() => notificationsService.emitCreatedNotifications(notifications), () => rideOfferStateService.clearRide(event.payload.rideId)];
+  return [
+    () => notificationsService.emitCreatedNotifications(notifications),
+    () => rideOfferStateService.clearRide(event.payload.rideId),
+    // Marks the payment paid, stores the receipt and issues the invoice. Loaded lazily to keep
+    // the payments module (billing, Stripe webhooks) out of this module's import graph.
+    ...(capturedPreauthorization
+      ? [
+          () =>
+            import('@/modules/payments/payments.service').then(({ paymentsService }) =>
+              paymentsService.syncPaymentIntentStatus(event.payload.rideId)
+            ),
+        ]
+      : []),
+  ];
 };
 
 export const handleRideCancelledOutboxEvent = async (event: RideCancelledOutboxEvent, db: DatabaseClient) => {
@@ -202,6 +226,8 @@ export const handleRideCancelledOutboxEvent = async (event: RideCancelledOutboxE
   if (!ride || ride.status !== 'CANCELLED') {
     return undefined;
   }
+
+  await cardPreauthService.releaseForCancelledRide(event.payload.rideId, db);
 
   if (event.payload.driverId) {
     await driversRepository.setAvailability(event.payload.driverId, 'DISPONIBIL', db);

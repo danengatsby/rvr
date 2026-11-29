@@ -67,3 +67,9 @@ export const otpVerifyRateLimiter = createLimiter({
   limit: 30,
   skipSuccessfulRequests: true,
 });
+
+/** Address search calls a paid Google API on every keystroke batch. */
+export const placesRateLimiter = createLimiter({
+  windowMs: FIFTEEN_MINUTES_MS,
+  limit: 300,
+});

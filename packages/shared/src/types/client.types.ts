@@ -78,3 +78,34 @@ export type InvoiceRecord = {
   createdAt: string;
   updatedAt: string;
 };
+
+/** Runtime settings the client app reads at start-up instead of baking them into the build. */
+export type ClientAppConfig = {
+  /** Card payments are offered only when Stripe is configured. */
+  cardPaymentsEnabled: boolean;
+  /** When true, a card ride needs the fare held on the card before it is ordered. */
+  cardPreauthEnabled: boolean;
+  stripePublishableKey?: string;
+  pushEnabled: boolean;
+  pushPublicKey?: string;
+};
+
+/** What the dispatcher sees after typing a caller's phone number. */
+export type DispatchClientLookup = {
+  phone: string;
+  client: Pick<ClientRecord, 'id' | 'phone' | 'name'> | null;
+  /** Distinct addresses from the client's latest rides and saved addresses, most recent first. */
+  recentPlaces: Array<{
+    label?: string;
+    address: string;
+    lat?: number;
+    lng?: number;
+  }>;
+};
+
+export type ClientCardPreauthorization = {
+  paymentIntentId: string;
+  clientSecret: string;
+  /** Amount held on the card, in RON. */
+  amount: number;
+};

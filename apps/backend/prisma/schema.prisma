@@ -182,6 +182,7 @@ model Organization {
   auditLogs         AuditLog[]
   notifications     Notification[]
   pushSubscriptions PushSubscription[]
+  clientPushSubscriptions ClientPushSubscription[]
   reportExports     ReportExport[]
   outboxEvents      OutboxEvent[]
   rideRatings       RideRating[]
@@ -228,6 +229,7 @@ model Client {
   rides              Ride[]
   invoices           Invoice[]
   savedAddresses     ClientSavedAddress[]
+  pushSubscriptions  ClientPushSubscription[]
 
   @@unique([phone, organizationId])
   @@index([organizationId])
@@ -738,6 +740,26 @@ model PushSubscription {
   @@index([userId, updatedAt(sort: Desc)])
   @@index([organizationId])
   @@map("push_subscriptions")
+}
+
+/// Web push endpoints of client-app installs (staff and drivers use PushSubscription).
+model ClientPushSubscription {
+  id             String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clientId       String        @map("client_id") @db.Uuid
+  endpoint       String        @unique
+  p256dh         String        @db.Text
+  auth           String        @db.Text
+  expirationTime DateTime?     @map("expiration_time") @db.Timestamptz
+  userAgent      String?       @map("user_agent") @db.VarChar(255)
+  organizationId String?       @default("00000000-0000-0000-0000-000000000010") @map("organization_id") @db.Uuid
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  client         Client        @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@index([clientId, updatedAt(sort: Desc)])
+  @@index([organizationId])
+  @@map("client_push_subscriptions")
 }
 
 model ReportExport {

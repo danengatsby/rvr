@@ -2,12 +2,18 @@ import { Router } from 'express';
 import { authenticateClient } from '@/modules/client/client.auth.middleware';
 import { clientController } from '@/modules/client/presentation/client.controller';
 import { otpSendRateLimiter, otpVerifyRateLimiter } from '@/middleware/rate-limit.middleware';
+import { createPlacesRouter } from '@/modules/places/places.routes';
 
 export const clientRouter = Router();
 
 clientRouter.post('/auth/send-otp', otpSendRateLimiter, clientController.sendOtp);
 clientRouter.post('/auth/verify-otp', otpVerifyRateLimiter, clientController.verifyOtp);
 clientRouter.get('/price-estimate', clientController.priceEstimate);
+clientRouter.get('/config', clientController.config);
+clientRouter.use('/places', authenticateClient, createPlacesRouter());
+clientRouter.post('/payments/preauthorize', authenticateClient, clientController.preauthorizeCard);
+clientRouter.post('/push/subscriptions', authenticateClient, clientController.savePushSubscription);
+clientRouter.delete('/push/subscriptions', authenticateClient, clientController.deletePushSubscription);
 clientRouter.get('/profile', authenticateClient, clientController.profile);
 clientRouter.get('/saved-addresses', authenticateClient, clientController.savedAddresses);
 clientRouter.post('/saved-addresses', authenticateClient, clientController.createSavedAddress);

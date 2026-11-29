@@ -28,6 +28,34 @@ export const clientRideCreateSchema = rideCreateSchema.extend({
   email: z.string().trim().email('Email invalid.').optional(),
   paymentMethod: z.enum(PAYMENT_METHODS).optional(),
   corporateAccountId: z.string().uuid().optional(),
+  /** Stripe PaymentIntent already authorized for this ride (card pre-authorization). */
+  paymentIntentId: z
+    .string()
+    .regex(/^pi_[A-Za-z0-9]+$/, 'Autorizarea cardului nu este validă.')
+    .optional(),
+});
+
+export const placesAutocompleteQuerySchema = z.object({
+  q: z.string().trim().min(2).max(120),
+  sessionToken: z.string().uuid().optional(),
+});
+
+export const placeDetailsQuerySchema = z.object({
+  sessionToken: z.string().uuid().optional(),
+});
+
+export const reverseGeocodeQuerySchema = z.object({
+  lat: z.coerce.number().min(-90).max(90),
+  lng: z.coerce.number().min(-180).max(180),
+});
+
+export const pushSubscriptionInputSchema = z.object({
+  endpoint: z.string().url(),
+  expirationTime: z.number().nullable().optional(),
+  keys: z.object({
+    p256dh: z.string().min(1),
+    auth: z.string().min(1),
+  }),
 });
 
 export const clientSavedAddressCreateSchema = z.object({
@@ -42,3 +70,4 @@ export type VerifyClientOtpSchema = z.infer<typeof verifyClientOtpSchema>;
 export type ClientPriceEstimateSchema = z.infer<typeof clientPriceEstimateSchema>;
 export type ClientRideCreateSchema = z.infer<typeof clientRideCreateSchema>;
 export type ClientSavedAddressCreateSchema = z.infer<typeof clientSavedAddressCreateSchema>;
+export type PushSubscriptionInput = z.infer<typeof pushSubscriptionInputSchema>;

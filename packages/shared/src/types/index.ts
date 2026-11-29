@@ -7,6 +7,7 @@ export * from './driver-contracts.types.js';
 export * from './driver.types.js';
 export * from './models.types.js';
 export * from './organization.types.js';
+export * from './places.types.js';
 export * from './reports.types.js';
 export * from './ride.types.js';
 export * from './shift.types.js';

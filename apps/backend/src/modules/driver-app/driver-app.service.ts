@@ -1,6 +1,7 @@
 import { DRIVER_STATUSES } from '@taxi/shared';
 import { z } from 'zod';
 import { env } from '@/config/env';
+import { notifyClientAboutRide } from '@/modules/client/client-ride-notifications';
 import { dispatchAutoAssignmentService } from '@/modules/dispatch/application/services/auto-assignment.service';
 import { createUpdateRideStatusUseCase } from '@/modules/rides/application/use-cases/update-ride-status.use-case';
 import { rideOfferReassignmentService } from '@/modules/rides/application/services/ride-offer-reassignment.service';
@@ -249,6 +250,7 @@ export const driverAppService = {
 
     await trackingService.syncRideTracking(updatedRide);
     rideGateway.emitUpdated(updatedRide);
+    notifyClientAboutRide(updatedRide, 'driver-on-the-way');
 
     return updatedRide;
   },
@@ -284,6 +286,7 @@ export const driverAppService = {
 
     await trackingService.syncRideTracking(updatedRide);
     rideGateway.emitUpdated(updatedRide);
+    notifyClientAboutRide(updatedRide, 'driver-arrived');
 
     return updatedRide;
   },
@@ -327,6 +330,7 @@ export const driverAppService = {
 
     await trackingService.syncRideTracking(updatedRide);
     rideGateway.emitUpdated(updatedRide);
+    notifyClientAboutRide(updatedRide, 'completed');
 
     return updatedRide;
   },

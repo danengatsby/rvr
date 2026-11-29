@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { RIDE_CANCEL_REASONS, RIDE_STATUSES } from '../constants/index.js';
 
 // Form inputs submit "" for fields the user left empty; treat that as "not provided".
-const blankToUndefined = (value: unknown) => (typeof value === 'string' && value.trim() === '' ? undefined : value);
+export const blankToUndefined = (value: unknown) => (typeof value === 'string' && value.trim() === '' ? undefined : value);
 
 export const optionalPromoCodeSchema = z.preprocess(
   blankToUndefined,
@@ -23,6 +23,23 @@ export const rideCreateSchema = z.object({
   dropoffLng: z.number().min(-180).max(180).optional(),
   promoCode: optionalPromoCodeSchema,
   notes: z.preprocess(blankToUndefined, z.string().max(300, 'Notele pot avea maxim 300 de caractere.').optional()),
+});
+
+/** Phone orders: the dispatcher records who called, so the driver can reach them. */
+export const dispatcherRideCreateSchema = rideCreateSchema.extend({
+  clientPhone: z.preprocess(
+    blankToUndefined,
+    z
+      .string()
+      .trim()
+      .regex(/^[+\d][\d\s().-]{5,19}$/, 'Numărul de telefon nu este valid.')
+      .optional()
+  ),
+  clientName: z.preprocess(
+    blankToUndefined,
+    z.string().trim().min(2, 'Numele trebuie să aibă minim 2 caractere.').max(120).optional()
+  ),
+  paymentMethod: z.enum(['CASH', 'CARD', 'VOUCHER']).optional(),
 });
 
 export const updateRideStatusSchema = z.object({
@@ -50,6 +67,7 @@ export const rideRatingSchema = z.object({
 });
 
 export type RideCreateSchema = z.infer<typeof rideCreateSchema>;
+export type DispatcherRideCreateSchema = z.infer<typeof dispatcherRideCreateSchema>;
 export type UpdateRideStatusSchema = z.infer<typeof updateRideStatusSchema>;
 export type AssignRideSchema = z.infer<typeof assignRideSchema>;
 export type ReassignRideSchema = z.infer<typeof reassignRideSchema>;

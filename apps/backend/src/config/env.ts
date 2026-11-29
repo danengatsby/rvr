@@ -120,6 +120,17 @@ const envSchema = z.object({
   MAPS_REQUEST_TIMEOUT_MS: z.coerce.number().int().positive().default(5000),
   STRIPE_SECRET_KEY: z.string().optional(),
   STRIPE_WEBHOOK_SECRET: z.string().optional(),
+  // Public key for Stripe.js in the client app; served at runtime by GET /api/client/config.
+  STRIPE_PUBLISHABLE_KEY: z.string().optional(),
+  // Hold the fare on the client's card when ordering and capture it when the ride ends.
+  // Keep off until tested end to end with Stripe test keys.
+  STRIPE_CARD_PREAUTH_ENABLED: z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    z
+      .enum(['true', 'false'])
+      .transform((value) => value === 'true')
+      .default('false')
+  ),
   STRIPE_SAAS_PRICE_CATALOG: stripeSaasPriceCatalogSchema,
   SENDGRID_API_KEY: z.string().optional(),
   SENDGRID_FROM_EMAIL: z.string().email().optional(),

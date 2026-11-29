@@ -1,5 +1,6 @@
 import webpush from 'web-push';
 import { env } from '@/config/env';
+import { clientPushSubscriptionsRepository } from '@/repositories/client-push-subscriptions.repository';
 import { pushSubscriptionsRepository } from '@/repositories/push-subscriptions.repository';
 import { ConflictError } from '@/shared/domain/domain.error';
 import type { NotificationRecord } from '@/types/models.types';
@@ -67,6 +68,67 @@ const buildPayload = (notification: NotificationRecord): WebPushPayload => ({
   },
 });
 
+type DeliverableSubscription = {
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+  expirationTime: string | null;
+};
+
+/** Sends one payload to every subscription and returns the endpoints the push service says are gone. */
+const deliver = async (
+  subscriptions: DeliverableSubscription[],
+  message: WebPushPayload,
+  logContext: Record<string, unknown>
+) => {
+  const payload = JSON.stringify(message);
+  const expiredEndpoints: string[] = [];
+
+  await Promise.allSettled(
+    subscriptions.map(async (subscription) => {
+      try {
+        await webpush.sendNotification(
+          {
+            endpoint: subscription.endpoint,
+            expirationTime: subscription.expirationTime ? new Date(subscription.expirationTime).getTime() : null,
+            keys: {
+              p256dh: subscription.p256dh,
+              auth: subscription.auth,
+            },
+          },
+          payload,
+          {
+            TTL: 60,
+            urgency: 'high',
+          }
+        );
+      } catch (error) {
+        if (isExpiredSubscription(error)) {
+          expiredEndpoints.push(subscription.endpoint);
+          return;
+        }
+
+        logger.warn('Web push delivery failed', {
+          ...logContext,
+          endpoint: subscription.endpoint,
+          errorMessage: getErrorMessage(error),
+          errorType: error instanceof Error ? error.name : typeof error,
+        });
+      }
+    })
+  );
+
+  return expiredEndpoints;
+};
+
+export type ClientPushMessage = {
+  title: string;
+  body: string;
+  /** Same tag replaces the previous notification instead of stacking (e.g. one per ride). */
+  tag: string;
+  data?: Record<string, unknown>;
+};
+
 export const webPushService = {
   isConfigured() {
     return pushNotificationsConfigured;
@@ -126,46 +188,60 @@ export const webPushService = {
       return;
     }
 
-    const payload = JSON.stringify(buildPayload(notification));
-    const expiredEndpoints: string[] = [];
-
-    await Promise.allSettled(
-      subscriptions.map(async (subscription) => {
-        try {
-          await webpush.sendNotification(
-            {
-              endpoint: subscription.endpoint,
-              expirationTime: subscription.expirationTime ? new Date(subscription.expirationTime).getTime() : null,
-              keys: {
-                p256dh: subscription.p256dh,
-                auth: subscription.auth,
-              },
-            },
-            payload,
-            {
-              TTL: 60,
-              urgency: 'high',
-            }
-          );
-        } catch (error) {
-          if (isExpiredSubscription(error)) {
-            expiredEndpoints.push(subscription.endpoint);
-            return;
-          }
-
-          logger.warn('Web push delivery failed', {
-            userId: notification.userId,
-            notificationId: notification.id,
-            endpoint: subscription.endpoint,
-            errorMessage: getErrorMessage(error),
-            errorType: error instanceof Error ? error.name : typeof error,
-          });
-        }
-      })
-    );
+    const expiredEndpoints = await deliver(subscriptions, buildPayload(notification), {
+      userId: notification.userId,
+      notificationId: notification.id,
+    });
 
     if (expiredEndpoints.length > 0) {
       await pushSubscriptionsRepository.deleteByEndpoints(expiredEndpoints);
+    }
+  },
+
+  async saveClientSubscription(
+    clientId: string,
+    organizationId: string,
+    payload: {
+      endpoint: string;
+      expirationTime?: Date | null;
+      keys: { p256dh: string; auth: string };
+      userAgent?: string;
+    }
+  ) {
+    this.assertConfigured();
+
+    return clientPushSubscriptionsRepository.upsertForClient(clientId, organizationId, {
+      endpoint: payload.endpoint,
+      expirationTime: payload.expirationTime ?? null,
+      p256dh: payload.keys.p256dh,
+      auth: payload.keys.auth,
+      userAgent: payload.userAgent,
+    });
+  },
+
+  async deleteClientSubscription(clientId: string, endpoint: string) {
+    return clientPushSubscriptionsRepository.deleteForClient(clientId, endpoint);
+  },
+
+  async sendToClient(clientId: string, message: ClientPushMessage) {
+    if (!pushNotificationsConfigured) {
+      return;
+    }
+
+    const subscriptions = await clientPushSubscriptionsRepository.findManyByClientId(clientId);
+
+    if (subscriptions.length === 0) {
+      return;
+    }
+
+    const expiredEndpoints = await deliver(
+      subscriptions,
+      { title: message.title, body: message.body, tag: message.tag, data: { url: '/', ...message.data } },
+      { clientId, tag: message.tag }
+    );
+
+    if (expiredEndpoints.length > 0) {
+      await clientPushSubscriptionsRepository.deleteByEndpoints(expiredEndpoints);
     }
   },
 };

@@ -4,16 +4,79 @@ import {
   clientSavedAddressCreateSchema,
   clientPriceEstimateSchema,
   clientRideCreateSchema,
+  pushSubscriptionInputSchema,
   rideRatingSchema,
+  type ClientAppConfig,
   sendClientOtpSchema,
   verifyClientOtpSchema,
 } from '@taxi/shared';
+import { z } from 'zod';
+import { env } from '@/config/env';
 import { clientAuthService } from '@/modules/client/client-auth.service';
 import { clientService } from '@/modules/client/client.service';
 import { rideGateway } from '@/websocket/ride.gateway';
 import { trackingService } from '@/modules/tracking/tracking.service';
+import { cardPreauthService } from '@/modules/payments/card-preauth.service';
+import { webPushService } from '@/services/web-push.service';
+
+const deletePushSubscriptionSchema = z.object({
+  endpoint: z.string().url(),
+});
 
 export const clientController = {
+  /** Public: what the app can offer, read at start-up so keys are not baked into the build. */
+  config(_request: Request, response: Response) {
+    const push = webPushService.getPublicConfig();
+    const data: ClientAppConfig = {
+      cardPaymentsEnabled: Boolean(env.STRIPE_SECRET_KEY && env.STRIPE_PUBLISHABLE_KEY),
+      cardPreauthEnabled: cardPreauthService.isEnabled(),
+      stripePublishableKey: env.STRIPE_PUBLISHABLE_KEY || undefined,
+      pushEnabled: push.enabled,
+      pushPublicKey: push.publicKey,
+    };
+
+    response.json({ data });
+  },
+
+  async preauthorizeCard(request: Request, response: Response, next: NextFunction) {
+    try {
+      response.status(201).json({
+        data: await clientService.preauthorizeCard(
+          request.clientAuth!.id,
+          request.clientAuth!.organizationId,
+          clientPriceEstimateSchema.parse(request.body)
+        ),
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  async savePushSubscription(request: Request, response: Response, next: NextFunction) {
+    try {
+      const payload = pushSubscriptionInputSchema.parse(request.body);
+      await webPushService.saveClientSubscription(request.clientAuth!.id, request.clientAuth!.organizationId, {
+        endpoint: payload.endpoint,
+        keys: payload.keys,
+        expirationTime: typeof payload.expirationTime === 'number' ? new Date(payload.expirationTime) : null,
+        userAgent: request.get('user-agent')?.slice(0, 255),
+      });
+      response.status(201).json({ data: { enabled: true } });
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  async deletePushSubscription(request: Request, response: Response, next: NextFunction) {
+    try {
+      const { endpoint } = deletePushSubscriptionSchema.parse(request.body);
+      await webPushService.deleteClientSubscription(request.clientAuth!.id, endpoint);
+      response.json({ data: { enabled: false } });
+    } catch (error) {
+      next(error);
+    }
+  },
+
   async sendOtp(request: Request, response: Response, next: NextFunction) {
     try {
       response.json({

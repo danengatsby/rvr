@@ -24,6 +24,7 @@ const TENANT_MODELS = new Set([
   'AuditLog',
   'Notification',
   'PushSubscription',
+  'ClientPushSubscription',
   'ReportExport',
   'OutboxEvent',
 ]);

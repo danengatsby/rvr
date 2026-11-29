@@ -1,3 +1,4 @@
+import { normalizePhoneNumber } from '@taxi/shared';
 import { randomInt } from 'node:crypto';
 import jwt, { type SignOptions } from 'jsonwebtoken';
 import { Prisma } from '@prisma/client';
@@ -93,15 +94,6 @@ const otpCooldownKeyPrefix = 'client:otp-cooldown';
 const otpVerifyAttemptsKeyPrefix = 'client:otp-verify-attempts';
 const otpVerifyBlockKeyPrefix = 'client:otp-verify-block';
 
-const normalizePhoneNumber = (phone: string) => {
-  const compact = phone.trim().replace(/[^\d+]/g, '');
-
-  if (compact.startsWith('00')) {
-    return `+${compact.slice(2)}`;
-  }
-
-  return compact;
-};
 
 const maskPhoneNumber = (phone: string) => {
   const normalizedPhone = normalizePhoneNumber(phone);

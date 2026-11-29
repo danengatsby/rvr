@@ -2,6 +2,7 @@ import { Prisma } from '@prisma/client';
 import type { ClientSavedAddressRecord, PaymentRecord, PublicRideTrackingState, RideRating } from '@taxi/shared';
 import { prisma, runInTransaction } from '@/config/database';
 import { billingService } from '@/modules/billing/billing.service';
+import { cardPreauthService } from '@/modules/payments/card-preauth.service';
 import { paymentsService } from '@/modules/payments/payments.service';
 import { createCreateRideUseCase } from '@/modules/rides/application/use-cases/create-ride.use-case';
 import { driverRepositoryAdapter } from '@/modules/rides/infrastructure/repositories/drivers.repository.adapter';
@@ -11,7 +12,9 @@ import { mapServiceAdapter } from '@/modules/rides/infrastructure/services/maps.
 import { pricingQuoteServiceAdapter } from '@/modules/rides/infrastructure/services/pricing-quote.service.adapter';
 import { trackingService } from '@/modules/tracking/tracking.service';
 import { mapRideRecord, rideIncludeRelations } from '@/repositories/mappers';
+import { outboxRepository } from '@/repositories/outbox.repository';
 import { ConflictError, NotFoundError } from '@/shared/domain/domain.error';
+import { logger } from '@/utils/logger';
 
 const createRideUseCase = createCreateRideUseCase({
   rideWriter: rideWriteTransactionAdapter,
@@ -79,6 +82,16 @@ const unwrap = <T>(result: { ok: boolean; value?: T; error?: Error }) => {
   }
 
   return result.value as T;
+};
+
+type PriceEstimateInput = {
+  pickupAddress: string;
+  dropoffAddress: string;
+  pickupLat?: number;
+  pickupLng?: number;
+  dropoffLat?: number;
+  dropoffLng?: number;
+  promoCode?: string;
 };
 
 export const clientService = {
@@ -233,15 +246,7 @@ export const clientService = {
     };
   },
 
-  async getPriceEstimate(input: {
-    pickupAddress: string;
-    dropoffAddress: string;
-    pickupLat?: number;
-    pickupLng?: number;
-    dropoffLat?: number;
-    dropoffLng?: number;
-    promoCode?: string;
-  }) {
+  async getPriceEstimate(input: PriceEstimateInput) {
     const pickup =
       input.pickupLat !== undefined && input.pickupLng !== undefined
         ? { lat: input.pickupLat, lng: input.pickupLng }
@@ -290,6 +295,7 @@ export const clientService = {
       notes?: string;
       paymentMethod?: 'CASH' | 'CARD' | 'VOUCHER' | 'CORPORATE_ACCOUNT';
       corporateAccountId?: string;
+      paymentIntentId?: string;
       name?: string;
       email?: string;
     }
@@ -333,21 +339,64 @@ export const clientService = {
       });
     }
 
-    return unwrap(
-      await createRideUseCase.execute({
-        pickupAddress: input.pickupAddress,
-        dropoffAddress: input.dropoffAddress,
-        pickupLat: input.pickupLat,
-        pickupLng: input.pickupLng,
-        dropoffLat: input.dropoffLat,
-        dropoffLng: input.dropoffLng,
-        promoCode: input.promoCode,
-        notes: input.notes,
-        clientId,
-        paymentMethod: input.paymentMethod ?? 'CARD',
-        corporateAccountId: input.corporateAccountId,
-      })
-    );
+    const paymentMethod = input.paymentMethod ?? 'CARD';
+    const executeCreateRide = async () =>
+      unwrap(
+        await createRideUseCase.execute({
+          pickupAddress: input.pickupAddress,
+          dropoffAddress: input.dropoffAddress,
+          pickupLat: input.pickupLat,
+          pickupLng: input.pickupLng,
+          dropoffLat: input.dropoffLat,
+          dropoffLng: input.dropoffLng,
+          promoCode: input.promoCode,
+          notes: input.notes,
+          clientId,
+          paymentMethod,
+          corporateAccountId: input.corporateAccountId,
+        })
+      );
+
+    if (paymentMethod !== 'CARD' || !cardPreauthService.isEnabled()) {
+      return executeCreateRide();
+    }
+
+    // Card rides need the fare held on the card first (see cardPreauthService).
+    if (!input.paymentIntentId) {
+      throw new ConflictError('Confirmă întâi plata cu cardul.', 'CARD_PREAUTH_REQUIRED');
+    }
+
+    const quote = await clientService.getPriceEstimate(input);
+    const paymentIntent = await cardPreauthService.assertUsableForRide(input.paymentIntentId, clientId, quote.price);
+    let ride: Awaited<ReturnType<typeof executeCreateRide>>;
+
+    try {
+      ride = await executeCreateRide();
+    } catch (error) {
+      await cardPreauthService.release(paymentIntent.id);
+      throw error;
+    }
+
+    try {
+      await cardPreauthService.attachToRide(paymentIntent, ride);
+    } catch (error) {
+      // The ride exists already; without the link it falls back to paying after the ride.
+      await cardPreauthService.release(paymentIntent.id);
+      logger.error('Could not attach card pre-authorization to ride', { rideId: ride.id, error });
+    }
+
+    return ride;
+  },
+
+  /** Holds the quoted fare on the client's card before a card ride is ordered. */
+  async preauthorizeCard(
+    clientId: string,
+    organizationId: string,
+    input: PriceEstimateInput
+  ) {
+    const quote = await clientService.getPriceEstimate(input);
+
+    return cardPreauthService.preauthorize({ clientId, organizationId, amount: quote.price });
   },
 
   async getRide(clientId: string, rideId: string) {
@@ -515,6 +564,22 @@ export const clientService = {
         },
         include: rideIncludeRelations,
       });
+
+      // Same follow-up as a dispatcher cancellation: frees the driver's offer, notifies
+      // dispatch and releases any amount held on the client's card.
+      await outboxRepository.enqueue(
+        {
+          type: 'ride.cancelled',
+          aggregateType: 'ride',
+          aggregateId: updatedRide.id,
+          occurredAt: new Date().toISOString(),
+          payload: {
+            rideId: updatedRide.id,
+            driverId: ride.driverId ?? undefined,
+          },
+        },
+        tx
+      );
 
       return mapRideRecord(updatedRide);
     });

@@ -15,6 +15,7 @@ import type { PaymentMethod } from '@/types/models.types';
 import { logger } from '@/utils/logger';
 import { emailService } from '@/services/email.service';
 import { getStripeClient, getStripeWebhookSecret, stripeClientTesting } from '@/services/stripe.client';
+import { RIDE_PREAUTH_PURPOSE } from '@/modules/payments/card-preauth.service';
 
 const getRideIdFromIntent = (paymentIntent: Stripe.PaymentIntent) => {
   const rideId = paymentIntent.metadata.rideId;
@@ -331,6 +332,26 @@ export const paymentsService = {
       | undefined;
     let webhookApplied = false;
     let webhookIgnoredReason: string | undefined;
+
+    // A card pre-authorization has no ride until the client confirms the order. Its events
+    // (e.g. a declined card) have nothing to update yet and must not fail the webhook.
+    if (event.type.startsWith('payment_intent.')) {
+      const paymentIntent = event.data.object as Stripe.PaymentIntent;
+
+      if (paymentIntent.metadata?.purpose === RIDE_PREAUTH_PURPOSE && !paymentIntent.metadata.rideId) {
+        logger.info('Ignoring Stripe event for a card pre-authorization without a ride', {
+          eventId: event.id,
+          eventType: event.type,
+        });
+
+        return {
+          received: true,
+          eventType: event.type,
+          applied: false,
+          ignoredReason: 'preauth_without_ride',
+        };
+      }
+    }
 
     switch (event.type) {
       case 'payment_intent.succeeded': {

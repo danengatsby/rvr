@@ -5,11 +5,13 @@ import {
   assignRideSchema,
   cancelRideSchema,
   reassignRideSchema,
-  rideCreateSchema,
+  dispatcherRideCreateSchema,
   rideRatingSchema,
   updateRideStatusSchema,
 } from '@taxi/shared';
 import { prisma, runInTransaction } from '@/config/database';
+import { notifyClientAboutRide } from '@/modules/client/client-ride-notifications';
+import { phoneOrderClientService } from '@/modules/dispatch/application/services/phone-order-client.service';
 import { rideRatingService } from '@/modules/rides/application/services/ride-rating.service';
 import { createAssignDriverUseCase } from '@/modules/rides/application/use-cases/assign-driver.use-case';
 import { createCreateRideUseCase } from '@/modules/rides/application/use-cases/create-ride.use-case';
@@ -144,10 +146,16 @@ export const ridesController = {
 
   async create(request: Request, response: Response, next: NextFunction) {
     try {
-      const payload = rideCreateSchema.parse(request.body);
+      const { clientPhone, clientName, ...payload } = dispatcherRideCreateSchema.parse(request.body);
+      const organizationId = request.tenant?.organizationId ?? request.user?.organizationId;
+      const clientId =
+        clientPhone && organizationId
+          ? await phoneOrderClientService.findOrCreateClientId(clientPhone, clientName, organizationId)
+          : undefined;
       const ride = unwrap(
         await createRideUseCase.execute({
           ...payload,
+          clientId,
           dispatcherId: request.user?.id,
         })
       );
@@ -452,6 +460,7 @@ export const ridesController = {
         reason: payload.reason,
       });
       rideGateway.emitUpdated(result);
+      notifyClientAboutRide(result, 'cancelled');
 
       response.json({ data: result });
     } catch (error) {
