@@ -1,7 +1,6 @@
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import express from 'express';
-import rateLimit from 'express-rate-limit';
 import helmet from 'helmet';
 import morgan from 'morgan';
 import { ZodError } from 'zod';
@@ -10,6 +9,7 @@ import { healthService } from '@/health/health.service';
 import { captureException } from '@/monitoring/sentry';
 import { guardMetricsEndpoint, metricsHandler, metricsMiddleware } from '@/monitoring/metrics';
 import { requirePlan } from '@/middleware/plan-guard.middleware';
+import { apiRateLimiter } from '@/middleware/rate-limit.middleware';
 import { tenantMiddleware } from '@/middleware/tenant.middleware';
 import { mapConfigController } from '@/modules/app-config/presentation/map-config.controller';
 import { auditRouter } from '@/modules/audit/audit.routes';
@@ -39,6 +39,7 @@ import { logger, morganStream } from '@/utils/logger';
 
 export const createApp = () => {
   const app = express();
+  app.set('trust proxy', env.TRUST_PROXY);
   const isSecureRequest = (request: express.Request) => {
     const forwardedProto = request.get('x-forwarded-proto')?.split(',')[0]?.trim().toLowerCase();
 
@@ -77,14 +78,7 @@ export const createApp = () => {
 
     next();
   });
-  app.use(
-    rateLimit({
-      windowMs: 15 * 60 * 1000,
-      max: 300,
-      standardHeaders: true,
-      legacyHeaders: false,
-    })
-  );
+  app.use(apiRateLimiter);
   app.use(cookieParser());
   app.use(express.json({ limit: '2mb' }));
   app.use(morgan('combined', { stream: morganStream }));

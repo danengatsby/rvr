@@ -151,6 +151,28 @@ const envSchema = z.object({
   METRICS_TOKEN: z.string().optional(),
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(3000),
+  // Interface the HTTP server binds to. Use 127.0.0.1 when a local reverse proxy (nginx) fronts the API.
+  HOST: z.string().trim().min(1).default('0.0.0.0'),
+  // Express "trust proxy" setting. Without it every request behind nginx appears to come from 127.0.0.1,
+  // so per-IP rate limits and audit IPs collapse onto a single address.
+  TRUST_PROXY: z
+    .string()
+    .trim()
+    .min(1)
+    .default('loopback')
+    .transform((value): boolean | number | string => {
+      if (value === 'true') {
+        return true;
+      }
+
+      if (value === 'false') {
+        return false;
+      }
+
+      return /^\d+$/.test(value) ? Number(value) : value;
+    }),
+  RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(15 * 60 * 1000),
+  RATE_LIMIT_MAX: z.coerce.number().int().positive().default(1000),
   WEB_APP_URL: z.string().url().default('http://localhost:5173'),
   CORS_ORIGIN: z.string().default('http://localhost:5173'),
   DEFAULT_TENANT_SLUG: z.string().trim().min(1).default('default'),

@@ -1,11 +1,12 @@
 import { Router } from 'express';
 import { authenticateClient } from '@/modules/client/client.auth.middleware';
 import { clientController } from '@/modules/client/presentation/client.controller';
+import { otpSendRateLimiter, otpVerifyRateLimiter } from '@/middleware/rate-limit.middleware';
 
 export const clientRouter = Router();
 
-clientRouter.post('/auth/send-otp', clientController.sendOtp);
-clientRouter.post('/auth/verify-otp', clientController.verifyOtp);
+clientRouter.post('/auth/send-otp', otpSendRateLimiter, clientController.sendOtp);
+clientRouter.post('/auth/verify-otp', otpVerifyRateLimiter, clientController.verifyOtp);
 clientRouter.get('/price-estimate', clientController.priceEstimate);
 clientRouter.get('/profile', authenticateClient, clientController.profile);
 clientRouter.get('/saved-addresses', authenticateClient, clientController.savedAddresses);

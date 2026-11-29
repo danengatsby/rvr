@@ -19,8 +19,8 @@ const scheduledTasks: ScheduledTask[] = [];
 scheduledTasks.push(scheduleStatsCron());
 void geoConfigService.warmDefaultMapConfig();
 
-httpServer.listen(env.PORT, () => {
-  logger.info(`Server running on port ${env.PORT}`);
+httpServer.listen(env.PORT, env.HOST, () => {
+  logger.info(`Server running on ${env.HOST}:${env.PORT}`);
 });
 
 httpServer.on('error', (error: NodeJS.ErrnoException) => {
