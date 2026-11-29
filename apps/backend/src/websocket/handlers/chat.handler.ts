@@ -5,6 +5,7 @@ import { chatMessagesRepository } from '@/repositories/chat-messages.repository'
 import { ridesRepository } from '@/repositories/rides.repository';
 import type { AuthenticatedUser } from '@/types/models.types';
 import { logger } from '@/utils/logger';
+import { notifyChatRecipients } from '@/websocket/handlers/chat-notifications';
 import { resolveSocketIdentity, type AuthenticatedSocketData } from '@/websocket/auth';
 
 type ChatSocketData = {
@@ -133,6 +134,15 @@ export const registerChatNamespace = (io: Server) => {
 
         chatNamespace.to(roomName).emit('chat:message', message);
         acknowledge?.({ ok: true });
+
+        void notifyChatRecipients({
+          rideId,
+          sender: user,
+          senderName: message.senderName,
+          content,
+        }).catch((error) => {
+          logger.warn('Failed to notify chat recipients', { rideId, userId: user.id, error });
+        });
       } catch (error) {
         logger.error('Failed to persist chat message', {
           rideId,
