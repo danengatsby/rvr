@@ -76,11 +76,6 @@ export const TrackingMap = ({ trackingState }: TrackingMapProps) => {
 
   return (
     <div className="tracking-map-shell">
-      <div className="tracking-map-caption">
-        <span className="tracking-label">Hartă live</span>
-        <strong>{mapConfig.label}</strong>
-      </div>
-
       <MapContainer
         key={`${center.lat}-${center.lng}-${zoom}`}
         center={[center.lat, center.lng]}

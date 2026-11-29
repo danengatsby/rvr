@@ -1,6 +1,10 @@
 import axios from 'axios';
 import { NETWORK_ERROR_MESSAGE_RO, resolveApiErrorMessage } from '@taxi/shared';
 import type {
+  ClientAppConfig,
+  ClientCardPreauthorization,
+  PlaceSuggestion,
+  ResolvedPlace,
   ClientAuthSession,
   ClientRecord,
   ClientRideRecord,
@@ -28,6 +32,19 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+// An expired or revoked session sends the client back to the phone login instead of
+// leaving every screen failing.
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (axios.isAxiosError(error) && error.response?.status === 401 && useAuthStore.getState().session) {
+      useAuthStore.getState().clearSession();
+    }
+
+    return Promise.reject(error);
+  }
+);
+
 const toError = (error: unknown, fallback: string) => {
   if (axios.isAxiosError(error)) {
     if (!error.response) {
@@ -40,7 +57,82 @@ const toError = (error: unknown, fallback: string) => {
   return error instanceof Error ? error : new Error(fallback);
 };
 
+export type RideRouteInput = {
+  pickupAddress: string;
+  dropoffAddress: string;
+  pickupLat?: number;
+  pickupLng?: number;
+  dropoffLat?: number;
+  dropoffLng?: number;
+  promoCode?: string;
+};
+
 export const apiService = {
+  async getConfig(): Promise<ClientAppConfig> {
+    try {
+      const response = await api.get<{ data: ClientAppConfig }>('/api/client/config');
+      return response.data.data;
+    } catch (error) {
+      throw toError(error, 'Nu am putut încărca aplicația.');
+    }
+  },
+
+  async searchPlaces(query: string, sessionToken: string): Promise<PlaceSuggestion[]> {
+    try {
+      const response = await api.get<{ data: PlaceSuggestion[] }>('/api/client/places/autocomplete', {
+        params: { q: query, sessionToken },
+      });
+      return response.data.data;
+    } catch (error) {
+      throw toError(error, 'Căutarea adreselor nu este disponibilă.');
+    }
+  },
+
+  async resolvePlace(placeId: string, sessionToken: string): Promise<ResolvedPlace> {
+    try {
+      const response = await api.get<{ data: ResolvedPlace }>(`/api/client/places/${encodeURIComponent(placeId)}`, {
+        params: { sessionToken },
+      });
+      return response.data.data;
+    } catch (error) {
+      throw toError(error, 'Nu am putut prelua adresa aleasă.');
+    }
+  },
+
+  async reverseGeocode(lat: number, lng: number): Promise<ResolvedPlace> {
+    try {
+      const response = await api.get<{ data: ResolvedPlace }>('/api/client/places/reverse', { params: { lat, lng } });
+      return response.data.data;
+    } catch (error) {
+      throw toError(error, 'Nu am putut afla adresa locației tale.');
+    }
+  },
+
+  async preauthorizeCard(input: RideRouteInput): Promise<ClientCardPreauthorization> {
+    try {
+      const response = await api.post<{ data: ClientCardPreauthorization }>('/api/client/payments/preauthorize', input);
+      return response.data.data;
+    } catch (error) {
+      throw toError(error, 'Nu am putut pregăti plata cu cardul.');
+    }
+  },
+
+  async savePushSubscription(subscription: PushSubscriptionJSON): Promise<void> {
+    try {
+      await api.post('/api/client/push/subscriptions', subscription);
+    } catch (error) {
+      throw toError(error, 'Nu am putut activa notificările.');
+    }
+  },
+
+  async deletePushSubscription(endpoint: string): Promise<void> {
+    try {
+      await api.delete('/api/client/push/subscriptions', { data: { endpoint } });
+    } catch (error) {
+      throw toError(error, 'Nu am putut opri notificările.');
+    }
+  },
+
   async sendOtp(phone: string) {
     try {
       const response = await api.post<{ data: { ttlSeconds: number; debugCode?: string } }>('/api/client/auth/send-otp', { phone });
@@ -123,11 +215,7 @@ export const apiService = {
     }
   },
 
-  async getPriceEstimate(params: {
-    pickupAddress: string;
-    dropoffAddress: string;
-    promoCode?: string;
-  }) {
+  async getPriceEstimate(params: RideRouteInput) {
     try {
       const response = await api.get<{
         data: {
@@ -146,15 +234,15 @@ export const apiService = {
     }
   },
 
-  async createRide(payload: {
-    pickupAddress: string;
-    dropoffAddress: string;
-    promoCode?: string;
-    notes?: string;
-    paymentMethod?: PaymentMethod;
-    name?: string;
-    email?: string;
-  }): Promise<ClientRideRecord> {
+  async createRide(
+    payload: RideRouteInput & {
+      notes?: string;
+      paymentMethod?: PaymentMethod;
+      paymentIntentId?: string;
+      name?: string;
+      email?: string;
+    }
+  ): Promise<ClientRideRecord> {
     try {
       const response = await api.post<{ data: ClientRideRecord }>('/api/client/rides', payload);
       return response.data.data;

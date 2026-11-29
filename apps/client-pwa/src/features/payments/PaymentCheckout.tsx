@@ -1,34 +1,25 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js';
-import { loadStripe } from '@stripe/stripe-js';
+import { describeStripeError, getStripe, stripeAppearance } from '@/features/payments/stripe';
+import { formatMoney } from '@/lib/format';
 import { apiService } from '@/services/api';
 
-const stripePublishableKey = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY as string | undefined;
-const stripePromise = stripePublishableKey ? loadStripe(stripePublishableKey) : null;
-
 type PaymentCheckoutProps = {
+  publishableKey: string;
   rideId: string;
   amount: number;
-  receiptEmail: string;
-  onReceiptEmailChange: (value: string) => void;
-  onSuccess: (clientSecret: string) => void;
-};
-
-type CheckoutFormProps = {
-  amount: number;
-  rideId: string;
-  clientSecret: string;
-  onSuccess: (clientSecret: string) => void;
+  defaultReceiptEmail?: string;
+  onSuccess: () => void;
 };
 
 const buildPaymentReturnUrl = (rideId: string) => {
-  const url = new URL(window.location.pathname, window.location.origin);
+  const url = new URL('/', window.location.origin);
   url.searchParams.set('rideId', rideId);
   return url.toString();
 };
 
-const CheckoutForm = ({ amount, rideId, clientSecret, onSuccess }: CheckoutFormProps) => {
+const CheckoutForm = ({ amount, rideId, onSuccess }: { amount: number; rideId: string; onSuccess: () => void }) => {
   const stripe = useStripe();
   const elements = useElements();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -47,23 +38,17 @@ const CheckoutForm = ({ amount, rideId, clientSecret, onSuccess }: CheckoutFormP
     const { error, paymentIntent } = await stripe.confirmPayment({
       elements,
       redirect: 'if_required',
-      confirmParams: {
-        return_url: buildPaymentReturnUrl(rideId),
-      },
+      confirmParams: { return_url: buildPaymentReturnUrl(rideId) },
     });
 
     if (error) {
-      setErrorMessage(
-        error.type === 'card_error' || error.type === 'validation_error'
-          ? error.message ?? 'Datele cardului nu sunt valide.'
-          : 'A apărut o eroare la procesarea plății.'
-      );
+      setErrorMessage(describeStripeError(error));
       setIsSubmitting(false);
       return;
     }
 
-    if (paymentIntent?.status === 'succeeded') {
-      onSuccess(paymentIntent.client_secret ?? clientSecret);
+    if (paymentIntent?.status === 'succeeded' || paymentIntent?.status === 'processing') {
+      onSuccess();
       return;
     }
 
@@ -71,107 +56,56 @@ const CheckoutForm = ({ amount, rideId, clientSecret, onSuccess }: CheckoutFormP
   };
 
   return (
-    <form className="payment-checkout-form" onSubmit={handleSubmit}>
-      <div className="payment-checkout-summary">
-        <span>Total de plată</span>
-        <strong>{amount.toFixed(2)} RON</strong>
-      </div>
-
-      <div className="payment-element-shell">
-        <PaymentElement
-          options={{
-            layout: 'tabs',
-          }}
-        />
-      </div>
-
+    <form className="stack" onSubmit={handleSubmit}>
+      <PaymentElement options={{ layout: 'tabs' }} />
       {errorMessage ? <div className="error-box">{errorMessage}</div> : null}
-
       <button type="submit" className="primary-button" disabled={!stripe || isSubmitting}>
-        {isSubmitting ? 'Se procesează...' : `Plătește ${amount.toFixed(2)} RON`}
+        {isSubmitting ? 'Se procesează...' : `Plătește ${formatMoney(amount)}`}
       </button>
     </form>
   );
 };
 
-export const PaymentCheckout = ({
-  rideId,
-  amount,
-  receiptEmail,
-  onReceiptEmailChange,
-  onSuccess,
-}: PaymentCheckoutProps) => {
-  const [clientSecret, setClientSecret] = useState<string | null>(null);
-  const [initializationError, setInitializationError] = useState<string | null>(null);
-
+/** Paying a finished card ride when the fare was not held on the card at order time. */
+export const PaymentCheckout = ({ publishableKey, rideId, amount, defaultReceiptEmail, onSuccess }: PaymentCheckoutProps) => {
+  const [receiptEmail, setReceiptEmail] = useState(defaultReceiptEmail ?? '');
   const createIntentMutation = useMutation({
     mutationFn: () => apiService.createPaymentIntent(rideId, receiptEmail.trim() || undefined),
-    onSuccess: (result) => {
-      setClientSecret(result.clientSecret);
-      setInitializationError(null);
-    },
-    onError: (error) => {
-      setInitializationError(error instanceof Error ? error.message : 'Nu am putut inițializa plata Stripe.');
-    },
   });
+  const clientSecret = createIntentMutation.data?.clientSecret;
 
-  useEffect(() => {
-    setClientSecret(null);
-    setInitializationError(null);
-    createIntentMutation.reset();
-  }, [rideId]);
-
-  if (!stripePromise) {
+  if (!clientSecret) {
     return (
-      <div className="error-box">
-        <code>VITE_STRIPE_PUBLISHABLE_KEY</code> nu este configurat. Checkout-ul Stripe nu poate fi încărcat.
+      <div className="stack">
+        <div className="field">
+          <label htmlFor="receipt-email">Email pentru chitanță (opțional)</label>
+          <input
+            id="receipt-email"
+            type="email"
+            autoComplete="email"
+            value={receiptEmail}
+            onChange={(event) => setReceiptEmail(event.target.value)}
+            placeholder="nume@exemplu.ro"
+          />
+        </div>
+        {createIntentMutation.error instanceof Error ? (
+          <div className="error-box">{createIntentMutation.error.message}</div>
+        ) : null}
+        <button
+          type="button"
+          className="primary-button"
+          onClick={() => createIntentMutation.mutate()}
+          disabled={createIntentMutation.isPending}
+        >
+          {createIntentMutation.isPending ? 'Se pregătește plata...' : `Plătește ${formatMoney(amount)} cu cardul`}
+        </button>
       </div>
     );
   }
 
   return (
-    <div className="payment-checkout-shell">
-      {!clientSecret ? (
-        <div className="payment-preflight">
-          <p className="muted">
-            Email pentru chitanță
-            <span className="muted-inline"> opțional</span>.
-          </p>
-
-          <div className="field">
-            <label htmlFor="receipt-email">Email pentru chitanță</label>
-            <input
-              id="receipt-email"
-              type="email"
-              value={receiptEmail}
-              onChange={(event) => onReceiptEmailChange(event.target.value)}
-              placeholder="client@example.com"
-            />
-          </div>
-
-          {initializationError ? <div className="error-box">{initializationError}</div> : null}
-
-          <button type="button" className="primary-button" onClick={() => createIntentMutation.mutate()} disabled={createIntentMutation.isPending}>
-            {createIntentMutation.isPending ? 'Se inițializează...' : 'Continuă la plată'}
-          </button>
-        </div>
-      ) : (
-        <Elements
-          stripe={stripePromise}
-          options={{
-            clientSecret,
-            locale: 'ro',
-            appearance: {
-              theme: 'stripe',
-              variables: {
-                colorPrimary: '#1d9e75',
-              },
-            },
-          }}
-        >
-          <CheckoutForm amount={amount} rideId={rideId} clientSecret={clientSecret} onSuccess={onSuccess} />
-        </Elements>
-      )}
-    </div>
+    <Elements stripe={getStripe(publishableKey)} options={{ clientSecret, locale: 'ro', appearance: stripeAppearance }}>
+      <CheckoutForm amount={amount} rideId={rideId} onSuccess={onSuccess} />
+    </Elements>
   );
 };
