@@ -126,4 +126,50 @@ describe('mapsService', () => {
     expect(routeEstimate.distanceKm).toBeGreaterThan(0);
     expect(routeEstimate.durationMin).toBeGreaterThan(0);
   });
+
+  it('estimates the route with the Routes API', async () => {
+    const fetchMock = vi.fn(async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({ routes: [{ distanceMeters: 6234, duration: '845s' }] }),
+    }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const mapsService = await loadMapsService({
+      NODE_ENV: 'production',
+      GOOGLE_MAPS_API_KEY: 'google-maps-live-key',
+      MAPS_ALLOW_SYNTHETIC_FALLBACK: undefined,
+    });
+
+    await expect(
+      mapsService.estimateRoute({ lat: 47.1585, lng: 27.6014 }, { lat: 47.167, lng: 27.589 })
+    ).resolves.toEqual({ distanceKm: 6.23, durationMin: 14, etaMin: 14 });
+
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit & { headers: Record<string, string> }];
+    expect(url).toBe('https://routes.googleapis.com/directions/v2:computeRoutes');
+    expect(init.headers['X-Goog-Api-Key']).toBe('google-maps-live-key');
+    expect(init.headers['X-Goog-FieldMask']).toBe('routes.distanceMeters,routes.duration');
+    expect(JSON.parse(String(init.body))).toMatchObject({
+      origin: { location: { latLng: { latitude: 47.1585, longitude: 27.6014 } } },
+      destination: { location: { latLng: { latitude: 47.167, longitude: 27.589 } } },
+      travelMode: 'DRIVE',
+    });
+  });
+
+  it('reports an unreachable destination as a validation error, not an outage', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({ ok: true, status: 200, json: async () => ({}) }))
+    );
+
+    const mapsService = await loadMapsService({
+      NODE_ENV: 'production',
+      GOOGLE_MAPS_API_KEY: 'google-maps-live-key',
+      MAPS_ALLOW_SYNTHETIC_FALLBACK: undefined,
+    });
+
+    await expect(
+      mapsService.estimateRoute({ lat: 47.1585, lng: 27.6014 }, { lat: 47.167, lng: 27.589 })
+    ).rejects.toMatchObject({ code: 'ROUTE_NOT_FOUND' });
+  });
 });

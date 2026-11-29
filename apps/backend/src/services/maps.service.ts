@@ -6,7 +6,8 @@ import { geoConfigService } from '@/services/geo-config.service';
 import { logger } from '@/utils/logger';
 
 const GOOGLE_GEOCODE_ENDPOINT = 'https://maps.googleapis.com/maps/api/geocode/json';
-const GOOGLE_DIRECTIONS_ENDPOINT = 'https://maps.googleapis.com/maps/api/directions/json';
+// Routes API: the legacy Directions API can no longer be enabled on new Google Cloud projects.
+const GOOGLE_ROUTES_ENDPOINT = 'https://routes.googleapis.com/directions/v2:computeRoutes';
 const hasConfiguredGoogleMapsKey = Boolean(
   env.GOOGLE_MAPS_API_KEY && env.GOOGLE_MAPS_API_KEY.trim() && env.GOOGLE_MAPS_API_KEY !== 'your-google-maps-key'
 );
@@ -78,34 +79,55 @@ const geocodeWithGoogle = async (address: string): Promise<LatLng> => {
   throw new Error(`Google geocoding failed with status ${payload.status ?? 'UNKNOWN'}`);
 };
 
+const toRouteWaypoint = (point: LatLng) => ({
+  location: { latLng: { latitude: point.lat, longitude: point.lng } },
+});
+
 const estimateRouteWithGoogle = async (origin: LatLng, destination: LatLng): Promise<RouteEstimate> => {
-  const url = new URL(GOOGLE_DIRECTIONS_ENDPOINT);
-  url.searchParams.set('origin', `${origin.lat},${origin.lng}`);
-  url.searchParams.set('destination', `${destination.lat},${destination.lng}`);
-  url.searchParams.set('key', env.GOOGLE_MAPS_API_KEY!);
+  const response = await fetch(GOOGLE_ROUTES_ENDPOINT, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Goog-Api-Key': env.GOOGLE_MAPS_API_KEY!,
+      // Only distance and duration: keeps the request in the cheapest Routes SKU.
+      'X-Goog-FieldMask': 'routes.distanceMeters,routes.duration',
+    },
+    body: JSON.stringify({
+      origin: toRouteWaypoint(origin),
+      destination: toRouteWaypoint(destination),
+      travelMode: 'DRIVE',
+      languageCode: 'ro',
+      units: 'METRIC',
+    }),
+    signal: AbortSignal.timeout(env.MAPS_REQUEST_TIMEOUT_MS),
+  });
 
-  const payload = await fetchJson(url);
-
-  if (payload.status === 'OK' && Array.isArray(payload.routes) && payload.routes.length > 0) {
-    const leg = payload.routes[0]?.legs?.[0];
-
-    if (typeof leg?.distance?.value === 'number' && typeof leg?.duration?.value === 'number') {
-      const distanceKm = roundTo(leg.distance.value / 1000);
-      const durationMin = Math.max(1, Math.round(leg.duration.value / 60));
-
-      return {
-        distanceKm,
-        durationMin,
-        etaMin: durationMin,
-      };
-    }
+  if (!response.ok) {
+    throw new Error(`Google routes request failed with status ${response.status}`);
   }
 
-  if (payload.status === 'ZERO_RESULTS') {
+  const payload = (await response.json()) as Record<string, any>;
+  const route = Array.isArray(payload.routes) ? payload.routes[0] : undefined;
+
+  // No drivable route between the points: Google answers with an empty object.
+  if (!route) {
     throw new DomainValidationError('Could not estimate route for the provided coordinates', 'ROUTE_NOT_FOUND');
   }
 
-  throw new Error(`Google directions failed with status ${payload.status ?? 'UNKNOWN'}`);
+  const distanceMeters = Number(route.distanceMeters ?? 0);
+  const durationSeconds = Number.parseInt(String(route.duration ?? '0'), 10);
+
+  if (!Number.isFinite(distanceMeters) || !Number.isFinite(durationSeconds)) {
+    throw new Error('Google routes response has no usable distance or duration');
+  }
+
+  const durationMin = Math.max(1, Math.round(durationSeconds / 60));
+
+  return {
+    distanceKm: roundTo(distanceMeters / 1000),
+    durationMin,
+    etaMin: durationMin,
+  };
 };
 
 const throwMapsUnavailable = (
