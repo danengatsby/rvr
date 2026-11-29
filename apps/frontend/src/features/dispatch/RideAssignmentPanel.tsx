@@ -6,7 +6,7 @@ import {
   driverStatusLabels,
   formatLastSeen,
   rideAssignmentSourceLabels,
-  rideStatusLabels,
+  getRideStatusLabel,
 } from './dispatchOverviewUi';
 import type { Ride } from '@/types/ride.types';
 
@@ -99,7 +99,7 @@ export const RideAssignmentPanel = ({
               <h4>Cursă selectată</h4>
               <div className="muted">Contextul curent pentru reasignare sau monitorizare manuală.</div>
             </div>
-            <span className="badge badge-blue">{rideStatusLabels[selectedRide.status]}</span>
+            <span className="badge badge-blue">{getRideStatusLabel(selectedRide)}</span>
           </div>
           <div className="dispatch-overview-item">
             <div className="dispatch-overview-item-main">

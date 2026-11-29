@@ -3,7 +3,7 @@ import type { DispatchOverview } from '@taxi/shared';
 import { DataTable, createColumnHelper } from '@/components/shared/DataTable';
 import type { Ride } from '@/types/ride.types';
 import { getErrorMessage } from '@/utils/errors';
-import { getRideAssignmentListSummary } from './dispatchOverviewUi';
+import { getRideAssignmentListSummary, getRideStatusLabel } from './dispatchOverviewUi';
 import { CancelModal } from './CancelModal';
 import { ReassignModal } from './ReassignModal';
 import type { useActiveRides } from '@/hooks/useActiveRides';
@@ -86,7 +86,12 @@ export const ActiveRidesTable = ({
       header: 'Status',
       cell: (info) => {
         const ride = info.row.original;
-        const status = STATUS_LABELS[info.getValue()];
+        const baseStatus = STATUS_LABELS[info.getValue()];
+        // Amber: the client is being waited for, which dispatchers may need to follow up on.
+        const status =
+          ride.status === 'DRIVER_ON_WAY' && ride.arrivedAt
+            ? { label: getRideStatusLabel(ride), color: 'amber' }
+            : baseStatus;
         const assignmentSummary = getRideAssignmentListSummary(assignmentRationaleByRideId?.[ride.id]);
 
         return (

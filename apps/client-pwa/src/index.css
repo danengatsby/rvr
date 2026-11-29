@@ -491,3 +491,16 @@ select {
     align-items: flex-start;
   }
 }
+
+/* Shown when the driver reports arriving at the pickup point. */
+.arrival-box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #1d9e75;
+  color: #ffffff;
+  font-size: 1.05rem;
+}

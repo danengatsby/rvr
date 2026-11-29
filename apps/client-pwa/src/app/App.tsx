@@ -22,6 +22,11 @@ const statusLabels: Record<Ride['status'], string> = {
   CANCELLED: 'Anulată',
 };
 
+const hasDriverArrived = (ride: Pick<Ride, 'status' | 'arrivedAt'>) => ride.status === 'DRIVER_ON_WAY' && Boolean(ride.arrivedAt);
+
+const getRideStatusLabel = (ride: Pick<Ride, 'status' | 'arrivedAt'>) =>
+  hasDriverArrived(ride) ? 'Șoferul te așteaptă' : statusLabels[ride.status] ?? ride.status;
+
 const paymentStatusLabels = {
   PENDING: 'În așteptare',
   COMPLETED: 'Plătită',
@@ -92,6 +97,10 @@ const getTrackingEtaLabel = (trackingState: PublicRideTrackingState | null | und
 
   if (trackingState.ride.status === 'PENDING') {
     return 'Se caută un șofer disponibil';
+  }
+
+  if (hasDriverArrived(trackingState.ride)) {
+    return 'Șoferul a ajuns';
   }
 
   if (!trackingState.lastLocation) {
@@ -772,7 +781,7 @@ const ClientWorkspace = () => {
               <div className="ride-card">
                 <strong>{activeRideView.pickupAddress}</strong>
                 <span>{activeRideView.dropoffAddress}</span>
-                <span className="status-pill">{statusLabels[activeRideView.status] ?? activeRideView.status}</span>
+                <span className="status-pill">{getRideStatusLabel(activeRideView)}</span>
                 <span>{formatMoney(activeRideView.price)}</span>
                 {activeRideView.status !== 'COMPLETED' && activeRideView.status !== 'CANCELLED' ? (
                   <button
@@ -784,6 +793,20 @@ const ClientWorkspace = () => {
                   </button>
                 ) : null}
               </div>
+
+              {hasDriverArrived(activeRideView) ? (
+                <div className="arrival-box" role="status">
+                  <strong>Șoferul a ajuns și te așteaptă.</strong>
+                  <span>
+                    {[
+                      trackingQuery.data?.driver?.fullName ?? activeRideView.driverName,
+                      trackingQuery.data?.driver?.vehiclePlate ?? activeRideView.vehiclePlate,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ') || 'Ieși la punctul de ridicare.'}
+                  </span>
+                </div>
+              ) : null}
 
               {trackingQuery.isPending ? (
                 <div className="info-box">Se sincronizează tracking-ul cursei...</div>
@@ -810,7 +833,7 @@ const ClientWorkspace = () => {
                     </div>
                     <div className="tracking-metric">
                       <span className="tracking-label">Status live</span>
-                      <strong>{statusLabels[trackingQuery.data.ride.status] ?? trackingQuery.data.ride.status}</strong>
+                      <strong>{getRideStatusLabel(trackingQuery.data.ride)}</strong>
                     </div>
                     <div className="tracking-metric">
                       <span className="tracking-label">GPS</span>

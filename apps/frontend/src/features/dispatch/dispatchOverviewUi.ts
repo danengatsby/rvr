@@ -23,6 +23,12 @@ export const rideStatusLabels: Record<Ride['status'], string> = {
   CANCELLED: 'Anulată',
 };
 
+/** Like rideStatusLabels, but tells dispatchers when the driver is already waiting at pickup. */
+export const getRideStatusLabel = (ride: Pick<Ride, 'status' | 'arrivedAt'>) =>
+  ride.status === 'DRIVER_ON_WAY' && ride.arrivedAt
+    ? `Șofer sosit · ${timeFormatter.format(new Date(ride.arrivedAt))}`
+    : rideStatusLabels[ride.status];
+
 export const driverStatusLabels: Record<Driver['status'], string> = {
   DISPONIBIL: 'Disponibil',
   PENDING_RESPONSE: 'Așteaptă răspuns',
