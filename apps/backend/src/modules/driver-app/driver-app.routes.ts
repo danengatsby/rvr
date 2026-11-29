@@ -13,5 +13,6 @@ driverAppRouter.post('/push/subscriptions', driverAppController.savePushSubscrip
 driverAppRouter.delete('/push/subscriptions', driverAppController.deletePushSubscription);
 driverAppRouter.post('/rides/:id/accept', driverAppController.acceptRide);
 driverAppRouter.post('/rides/:id/reject', driverAppController.rejectRide);
+driverAppRouter.post('/rides/:id/arrived', driverAppController.markArrived);
 driverAppRouter.post('/rides/:id/start', driverAppController.startRide);
 driverAppRouter.post('/rides/:id/complete', driverAppController.completeRide);

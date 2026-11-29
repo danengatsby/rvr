@@ -387,6 +387,7 @@ model Ride {
   notes          String?
   organizationId String?       @default("00000000-0000-0000-0000-000000000010") @map("organization_id") @db.Uuid
   assignedAt     DateTime?     @map("assigned_at") @db.Timestamptz
+  arrivedAt      DateTime?     @map("arrived_at") @db.Timestamptz
   startedAt      DateTime?     @map("started_at") @db.Timestamptz
   completedAt    DateTime?     @map("completed_at") @db.Timestamptz
   createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz

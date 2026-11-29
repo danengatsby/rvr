@@ -104,6 +104,16 @@ export const driverAppController = {
     }
   },
 
+  async markArrived(request: Request, response: Response, next: NextFunction) {
+    try {
+      response.json({
+        data: await driverAppService.markArrived(request.user!.id, request.params.id),
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
+
   async startRide(request: Request, response: Response, next: NextFunction) {
     try {
       response.json({

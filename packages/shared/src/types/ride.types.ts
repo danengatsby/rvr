@@ -40,6 +40,8 @@ export type Ride = {
   notes?: string;
   createdAt: string;
   assignedAt?: string;
+  /** When the driver reported arriving at the pickup point. */
+  arrivedAt?: string;
   startedAt?: string;
   completedAt?: string;
   cancelledAt?: string;

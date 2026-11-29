@@ -263,6 +263,31 @@ export const driverAppService = {
     return rideOfferReassignmentService.reassignAfterDriverDecline(rideId, driver.id);
   },
 
+  async markArrived(userId: string, rideId: string) {
+    const { ride } = await getDriverRideOrThrow(userId, rideId);
+
+    if (ride.status !== 'DRIVER_ON_WAY') {
+      throw new ConflictError(
+        'Poți anunța sosirea doar cât ești în drum spre client.',
+        'DRIVER_RIDE_ARRIVE_CONFLICT'
+      );
+    }
+
+    // Pressing the button twice (or retrying after a network error) keeps the first arrival time.
+    if (ride.arrivedAt) {
+      return ride;
+    }
+
+    const updatedRide = await ridesRepository.update(rideId, {
+      arrivedAt: new Date().toISOString(),
+    });
+
+    await trackingService.syncRideTracking(updatedRide);
+    rideGateway.emitUpdated(updatedRide);
+
+    return updatedRide;
+  },
+
   async startRide(userId: string, rideId: string) {
     const { ride } = await getDriverRideOrThrow(userId, rideId);
 

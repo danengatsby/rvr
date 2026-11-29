@@ -433,6 +433,7 @@ export const mapRideRecord = (ride: RideEntity): RideRecord => ({
   cancelReason: ride.cancelReason ?? undefined,
   notes: ride.notes ?? undefined,
   assignedAt: toTimestamp(ride.assignedAt),
+  arrivedAt: toTimestamp(ride.arrivedAt),
   startedAt: toTimestamp(ride.startedAt),
   completedAt: toTimestamp(ride.completedAt),
   cancelledAt: toTimestamp(ride.cancelledAt),

@@ -52,6 +52,7 @@ export const rideOfferReassignmentService = {
               vehicleId: null,
               status: 'PENDING',
               assignedAt: null,
+              arrivedAt: null,
             },
             tx
           ),

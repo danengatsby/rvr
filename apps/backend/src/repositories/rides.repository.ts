@@ -282,6 +282,7 @@ export const ridesRepository = {
         status: 'ASSIGNED',
         cancelReason: null,
         assignedAt: new Date(payload.assignedAt),
+        arrivedAt: null,
         startedAt: null,
         completedAt: null,
         cancelledAt: null,
@@ -396,6 +397,7 @@ export const ridesRepository = {
       notes?: string;
       cancelReason?: RideCancelReason | null;
       assignedAt?: string | null;
+      arrivedAt?: string | null;
       startedAt?: string | null;
       completedAt?: string | null;
       cancelledAt?: string | null;
@@ -432,6 +434,8 @@ export const ridesRepository = {
         cancelReason: payload.cancelReason === undefined ? undefined : payload.cancelReason || null,
         assignedAt:
           payload.assignedAt === undefined ? undefined : payload.assignedAt ? new Date(payload.assignedAt) : null,
+        arrivedAt:
+          payload.arrivedAt === undefined ? undefined : payload.arrivedAt ? new Date(payload.arrivedAt) : null,
         startedAt:
           payload.startedAt === undefined ? undefined : payload.startedAt ? new Date(payload.startedAt) : null,
         completedAt:

@@ -321,6 +321,7 @@ export const ridesController = {
             status: 'ASSIGNED',
             cancelReason: null,
             assignedAt: new Date(),
+            arrivedAt: null,
             startedAt: null,
             completedAt: null,
             cancelledAt: null,
