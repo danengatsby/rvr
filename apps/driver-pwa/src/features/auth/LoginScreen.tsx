@@ -28,7 +28,7 @@ export const LoginScreen = () => {
   return (
     <main className="auth-shell">
       <section className="auth-card">
-        <span className="eyebrow">Taxi Driver</span>
+        <span className="eyebrow">RVR Taxi Șofer</span>
         <h1>Intră în tura de lucru</h1>
         <p className="muted">Autentificarea se face cu același cont de șofer folosit în platforma centrală.</p>
         {demoOptionsQuery.data?.driver ? (
@@ -81,7 +81,7 @@ export const LoginScreen = () => {
           {errorMessage ? <div className="field-error">{errorMessage}</div> : null}
 
           <button className="primary-button" type="submit" disabled={isLoggingIn}>
-            {isLoggingIn ? 'Se autentifică...' : 'Intră online'}
+            {isLoggingIn ? 'Se verifică...' : 'Intră în cont'}
           </button>
         </form>
       </section>

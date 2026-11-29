@@ -3,14 +3,14 @@
   --color-warning-text: #ffe7bb;
   --color-success-bg: rgba(29, 158, 117, 0.18);
   --color-success-text: #d9fff0;
-  color-scheme: light;
-  font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+  /* Dark on purpose: drivers use it at night. Colors and font follow the shared brand. */
+  color-scheme: dark;
+  font-family: var(--brand-font);
   line-height: 1.4;
   font-weight: 400;
   background:
-    radial-gradient(circle at top left, rgba(44, 192, 196, 0.22), transparent 32%),
-    radial-gradient(circle at top right, rgba(255, 181, 71, 0.28), transparent 28%),
-    linear-gradient(180deg, #081521 0%, #102033 52%, #1d3243 100%);
+    radial-gradient(circle at top left, rgba(45, 212, 191, 0.16), transparent 32%),
+    linear-gradient(180deg, var(--brand-night) 0%, var(--brand-ink) 100%);
   color: #f4f8fb;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -167,8 +167,8 @@ button {
 }
 
 .primary-button {
-  background: linear-gradient(135deg, #ffd166 0%, #ff944d 100%);
-  color: #16212f;
+  background: var(--brand-primary-on-dark);
+  color: var(--brand-night);
   font-weight: 700;
 }
 
@@ -318,6 +318,7 @@ button {
 }
 
 .countdown {
+  color: var(--brand-accent);
   font-size: clamp(2.2rem, 8vw, 3.8rem);
   font-weight: 800;
   letter-spacing: -0.04em;
@@ -488,8 +489,8 @@ button {
 .chat-unread {
   padding: 4px 10px;
   border-radius: 999px;
-  background: linear-gradient(135deg, #ffd166 0%, #ff944d 100%);
-  color: #16212f;
+  background: var(--brand-accent);
+  color: var(--brand-night);
   font-size: 0.8rem;
 }
 

@@ -216,7 +216,13 @@ const DriverWorkspace = ({ networkStatus }: { networkStatus: NetworkStatusState 
 
         <div className="status-pills">
           <span className={`pill pill-${driver.status.toLowerCase()}`}>{formatStatusLabel(driver.status)}</span>
-          <span className={`pill pill-${realtime.connectionState}`}>Socket {realtime.connectionState}</span>
+          <span className={`pill pill-${realtime.connectionState}`}>
+            {realtime.connectionState === 'connected'
+              ? 'Conectat'
+              : realtime.connectionState === 'connecting'
+                ? 'Se conectează...'
+                : 'Fără conexiune'}
+          </span>
         </div>
       </section>
 
@@ -269,7 +275,7 @@ const DriverWorkspace = ({ networkStatus }: { networkStatus: NetworkStatusState 
           <dl className="metrics">
             <div>
               <dt>Rating</dt>
-              <dd>{driver.ratingAvg.toFixed(2)}</dd>
+              <dd>{driver.ratingAvg.toLocaleString('ro-RO', { maximumFractionDigits: 2 })}</dd>
             </div>
             <div>
               <dt>Curse</dt>
@@ -277,7 +283,7 @@ const DriverWorkspace = ({ networkStatus }: { networkStatus: NetworkStatusState 
             </div>
             <div>
               <dt>Kilometri</dt>
-              <dd>{driver.totalKm.toFixed(1)} km</dd>
+              <dd>{driver.totalKm.toLocaleString('ro-RO', { maximumFractionDigits: 1 })} km</dd>
             </div>
           </dl>
 
@@ -287,15 +293,15 @@ const DriverWorkspace = ({ networkStatus }: { networkStatus: NetworkStatusState 
         <article className="panel accent-panel">
           <header className="panel-header">
             <div>
-              <h2>Flux cursă</h2>
-              <p className="muted">Oferta apare în timp real, iar acțiunile mută cursa prin stările operaționale.</p>
+              <h2>Cursa ta</h2>
+              <p className="muted">Ofertele noi apar aici. Ai câteva secunde să le accepți.</p>
             </div>
           </header>
 
           {!activeRide ? (
             <div className="empty-state">
               <strong>Nicio cursă activă.</strong>
-              <span>Rămâi online pentru a primi următoarea ofertă de dispatch.</span>
+              <span>Rămâi online ca să primești următoarea comandă.</span>
             </div>
           ) : activeRide.status === 'ASSIGNED' ? (
             <div className="offer-card">
@@ -371,15 +377,15 @@ const DriverWorkspace = ({ networkStatus }: { networkStatus: NetworkStatusState 
         <article className="panel">
           <header className="panel-header">
             <div>
-              <h2>Notificări push</h2>
-              <p className="muted">Primești oferte și actualizări chiar și când browserul nu este în prim-plan.</p>
+              <h2>Notificări</h2>
+              <p className="muted">Primești comenzile și mesajele chiar dacă aplicația nu e deschisă pe ecran.</p>
             </div>
           </header>
 
           {!pushNotifications.supported ? (
             <div className="empty-state">
-              <strong>Push indisponibil.</strong>
-              <span>Browserul curent nu expune Service Worker, Push API sau Notifications API.</span>
+              <strong>Notificările nu merg în acest browser.</strong>
+              <span>Folosește Chrome pe Android sau adaugă aplicația pe ecranul principal al iPhone-ului.</span>
             </div>
           ) : (
             <div className="stack compact-stack">
@@ -390,15 +396,16 @@ const DriverWorkspace = ({ networkStatus }: { networkStatus: NetworkStatusState 
                     : pushNotifications.permission === 'denied'
                       ? 'Blocate'
                       : pushNotifications.configured
-                        ? 'Inactive'
-                        : 'Server neconfigurat'}
+                        ? 'Oprite'
+                        : 'Indisponibile momentan'}
                 </span>
                 <p className="muted">
                   {pushNotifications.enabled
-                    ? 'Subscription-ul este sincronizat cu backend-ul și service worker-ul poate afișa alertele.'
-                    : 'Activează push notifications pentru a primi imediat oferta nouă de cursă.'}
+                    ? 'Telefonul te anunță la fiecare comandă nouă și la mesajele de la dispecerat.'
+                    : pushNotifications.permission === 'denied'
+                      ? 'Notificările sunt blocate. Permite-le din setările browserului pentru acest site.'
+                      : 'Activează notificările ca să nu ratezi nicio comandă.'}
                 </p>
-                <p className="muted">Permisiune browser: {pushNotifications.permission}</p>
               </div>
 
               <div className="actions-row">
@@ -407,7 +414,7 @@ const DriverWorkspace = ({ networkStatus }: { networkStatus: NetworkStatusState 
                   disabled={pushNotifications.isLoading || pushNotifications.enabled}
                   onClick={() => void pushNotifications.enablePush()}
                 >
-                  Activează push
+                  Activează notificările
                 </button>
                 <button
                   className="secondary-button"
@@ -432,10 +439,10 @@ const DriverWorkspace = ({ networkStatus }: { networkStatus: NetworkStatusState 
         <div>
           <strong>{user?.email}</strong>
           <p className="muted">
-            Aplicația trimite poziția GPS la fiecare 5 secunde și sincronizează automat locațiile salvate offline.
+            Cât ești online, poziția ta se trimite automat dispeceratului, inclusiv după o pierdere de semnal.
           </p>
           {gpsBuffer.bufferedCount > 0 ? (
-            <p className="muted">Locații stocate local: {gpsBuffer.bufferedCount}</p>
+            <p className="muted">Poziții de trimis când revine semnalul: {gpsBuffer.bufferedCount}</p>
           ) : null}
         </div>
         <button className="ghost-button" disabled={isLoggingOut} onClick={() => logout()}>
@@ -484,7 +491,7 @@ const DriverApp = ({ networkStatus }: { networkStatus: NetworkStatusState }) => 
     return (
       <main className="auth-shell">
         <section className="auth-card">
-          <span className="eyebrow">Taxi Driver</span>
+          <span className="eyebrow">RVR Taxi Șofer</span>
           <h1>Se restaurează sesiunea...</h1>
         </section>
       </main>
@@ -510,7 +517,7 @@ const AppRuntime = () => {
         }
       },
       onOfflineReady() {
-        console.info('Aplicația Taxi Driver este gata pentru utilizare offline.');
+        console.info('Aplicația RVR Taxi Șofer este gata pentru utilizare offline.');
       },
     });
   }, []);

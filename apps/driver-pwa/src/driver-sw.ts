@@ -103,7 +103,7 @@ const parsePushPayload = (event: PushEvent) => {
     return event.data.json() as Record<string, unknown>;
   } catch {
     return {
-      title: 'Taxi Driver',
+      title: 'RVR Taxi Șofer',
       body: event.data.text(),
     };
   }
@@ -258,7 +258,7 @@ self.addEventListener('message', (event: ExtendableMessageEvent) => {
 self.addEventListener('push', (event) => {
   const payload = parsePushPayload(event);
   const data = (payload.data as Record<string, unknown> | undefined) ?? {};
-  const title = (payload.title as string | undefined) || 'Taxi Driver';
+  const title = (payload.title as string | undefined) || 'RVR Taxi Șofer';
   const rideId = typeof data.rideId === 'string' ? data.rideId : undefined;
   const notificationOptions = {
     body: (payload.body as string | undefined) || 'Ai o actualizare nouă în aplicația șoferului.',

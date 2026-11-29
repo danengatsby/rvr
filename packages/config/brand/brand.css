@@ -1,0 +1,32 @@
+/*
+ * RVR Taxi brand tokens, shared by the dispatcher panel, the driver app and the client app.
+ * Apps map their own variables onto these, so one change here restyles all three.
+ * Tenant branding (an organization's own colors) still overrides --btn-primary at runtime.
+ */
+:root {
+  --brand-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  /* Primary: actions (buttons, links, selected states). */
+  --brand-primary: #0f766e;
+  --brand-primary-strong: #115e59;
+  --brand-primary-soft: #ccfbf1;
+  /* Brighter primary for dark surfaces (driver app, dark mode). */
+  --brand-primary-on-dark: #2dd4bf;
+
+  /* Accent: the taxi amber from the logo; used for highlights, never for long text. */
+  --brand-accent: #f59e0b;
+  --brand-accent-soft: #fef3c7;
+
+  /* Ink and surfaces. */
+  --brand-ink: #102033;
+  --brand-ink-muted: #4e6178;
+  --brand-night: #0b1622;
+  --brand-surface: #ffffff;
+  --brand-canvas: #f4f7fa;
+
+  --brand-success: #15803d;
+  --brand-danger: #b91c1c;
+
+  --brand-radius: 16px;
+  --brand-radius-small: 10px;
+}
