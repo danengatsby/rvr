@@ -36,3 +36,13 @@ export type DemoLoginOptions = {
   driver: boolean;
   superAdmin: boolean;
 };
+
+/** What the staff login screen should offer. */
+export type LoginOptions = {
+  demo: DemoLoginOptions;
+  /**
+   * True only when the platform serves several organizations. With a single organization the
+   * organization code is ignored and self-service sign-up would create an unreachable tenant.
+   */
+  organizationCodeRequired: boolean;
+};
