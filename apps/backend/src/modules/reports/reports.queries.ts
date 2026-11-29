@@ -84,6 +84,11 @@ export const reportsQueries = {
     `;
   },
 
+  /**
+   * Share of the last 30 days in which a category's vehicles did at least one completed ride:
+   * vehicle-days with a ride ÷ (vehicles × 30). Bounded 0–100 and readable as "how many days
+   * the cars actually worked". Retired vehicles are left out.
+   */
   fleetUtilization(organizationId: string) {
     return Prisma.sql`
       WITH categories AS (
@@ -92,25 +97,31 @@ export const reportsQueries = {
       vehicle_counts AS (
         SELECT category::text AS category, COUNT(*)::int AS vehicle_count
         FROM vehicles
-        WHERE organization_id = ${organizationId}::uuid AND category IS NOT NULL
+        WHERE organization_id = ${organizationId}::uuid AND category IS NOT NULL AND status <> 'RETRAS'
         GROUP BY category::text
       ),
-      ride_counts AS (
-        SELECT v.category::text AS category, COUNT(r.id)::int AS ride_count
-        FROM vehicles v
-        LEFT JOIN rides r ON r.vehicle_id = v.id AND r.organization_id = ${organizationId}::uuid
-        WHERE v.organization_id = ${organizationId}::uuid AND v.category IS NOT NULL
+      working_days AS (
+        SELECT
+          v.category::text AS category,
+          COUNT(DISTINCT v.id::text || ':' || (r.completed_at AT TIME ZONE 'Europe/Bucharest')::date::text)::int AS vehicle_days
+        FROM rides r
+        JOIN vehicles v ON v.id = r.vehicle_id
+        WHERE r.organization_id = ${organizationId}::uuid
+          AND r.status = 'COMPLETED'
+          AND r.completed_at >= NOW() - INTERVAL '30 days'
+          AND v.category IS NOT NULL
+          AND v.status <> 'RETRAS'
         GROUP BY v.category::text
       )
       SELECT
         c.category AS "name",
         CASE
           WHEN COALESCE(vc.vehicle_count, 0) = 0 THEN 0
-          ELSE ROUND((COALESCE(rc.ride_count, 0)::numeric / vc.vehicle_count) * 10, 0)::double precision
+          ELSE LEAST(100, ROUND(COALESCE(wd.vehicle_days, 0)::numeric * 100 / (vc.vehicle_count * 30), 0))::double precision
         END AS "utilization"
       FROM categories c
       LEFT JOIN vehicle_counts vc ON vc.category = c.category
-      LEFT JOIN ride_counts rc ON rc.category = c.category
+      LEFT JOIN working_days wd ON wd.category = c.category
       ORDER BY ARRAY_POSITION(${fleetCategories}, c.category)
     `;
   },
