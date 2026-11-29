@@ -6,6 +6,7 @@ import { AppShell } from '@/app/layout/AppShell';
 import { PlanAccessFallbackPage, RoleAccessFallbackPage } from '@/components/shared/FeatureAccess';
 import { appPageRouteMeta, getPublicRoutePath, type AppPageId, type AppPageRouteMeta } from '@/app/router/routeMeta';
 import { LoginPage } from '@/pages/login';
+import { NotFoundPage, RouteErrorPage } from '@/app/router/RouteErrorPage';
 
 const DashboardPage = lazy(() => import('@/pages/dashboard').then((module) => ({ default: module.DashboardPage })));
 const FleetPage = lazy(() => import('@/pages/fleet').then((module) => ({ default: module.FleetPage })));
@@ -90,22 +91,34 @@ const appPageRoutes: AppPageRouteConfig[] = appPageRouteMeta.map((route) => ({
 
 export const routes = [
   {
-    path: getPublicRoutePath('login'),
-    element: <LoginPage />,
-  },
-  {
-    path: getPublicRoutePath('tracking'),
-    element: withSuspense(<TrackingPage />),
-  },
-  {
-    element: <AuthGuard />,
+    // Catches errors outside the app shell (login, guards, the shell itself).
+    errorElement: <RouteErrorPage />,
     children: [
       {
-        element: <AppShell />,
-        children: appPageRoutes.map((route) => ({
-          path: route.path,
-          element: buildAppPageElement(route),
-        })),
+        path: getPublicRoutePath('login'),
+        element: <LoginPage />,
+      },
+      {
+        path: getPublicRoutePath('tracking'),
+        element: withSuspense(<TrackingPage />),
+      },
+      {
+        element: <AuthGuard />,
+        children: [
+          {
+            element: <AppShell />,
+            children: appPageRoutes.map((route) => ({
+              path: route.path,
+              element: buildAppPageElement(route),
+              // Page-level errors render inside the shell, so navigation stays usable.
+              errorElement: <RouteErrorPage />,
+            })),
+          },
+        ],
+      },
+      {
+        path: '*',
+        element: <NotFoundPage />,
       },
     ],
   },

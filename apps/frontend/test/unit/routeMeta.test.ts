@@ -86,6 +86,8 @@ describe('route metadata', () => {
     expect(await loadMountedPaths()).toEqual([
       ...publicRouteMeta.map((route) => route.path),
       ...appPageRouteMeta.map((route) => route.path),
+      // Catch-all "page not found" route; intentionally has no page metadata.
+      '*',
     ]);
   });
 
