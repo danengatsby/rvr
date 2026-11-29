@@ -9,12 +9,12 @@ export const Sidebar = () => {
   const { hasAccess, user } = useSessionAccess();
   const visibleNavigation = appNavigation.filter((item) => hasAccess(item));
   const tenantSettingsQuery = useQuery({
-    queryKey: queryKeys.tenant.settings(),
-    queryFn: () => apiService.getCurrentTenantSettings(),
+    queryKey: queryKeys.tenant.branding(),
+    queryFn: () => apiService.getTenantBranding(),
     enabled: Boolean(user?.organizationId),
     staleTime: 60_000,
   });
-  const branding = tenantSettingsQuery.data?.branding;
+  const branding = tenantSettingsQuery.data;
   const brandMark = branding?.mark || branding?.displayName?.slice(0, 2).toUpperCase();
   const brandName = branding?.displayName || user?.organizationName || 'RVR Taxi';
   // A firm's own mark and colors win; without them the platform logo is shown.

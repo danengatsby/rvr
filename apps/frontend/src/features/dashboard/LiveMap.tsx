@@ -8,7 +8,7 @@ type LiveMapProps = {
 export const LiveMap = ({ markers }: LiveMapProps) => (
   <MapView
     markers={markers}
-    title="Hartă live flotă • municipiul Iași"
-    subtitle="Pregătită pentru integrarea cu Leaflet sau Google Maps."
+    title="Harta flotei"
+    subtitle="Ultimele poziții ale șoferilor, actualizate automat."
   />
 );

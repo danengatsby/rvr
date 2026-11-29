@@ -1,5 +1,6 @@
 import { Input, Select } from '@/components/ui/Input';
 import type { RideStatus } from '@/types/ride.types';
+import { rideStatusLabel } from '@/utils/labels';
 
 type RideFiltersProps = {
   status: RideStatus | '';
@@ -18,10 +19,11 @@ export const RideFilters = ({ status, search, onStatusChange, onSearchChange }: 
         onChange={(event) => onStatusChange(event.target.value as RideStatus | '')}
       >
         <option value="">Toate</option>
-        <option value="PENDING">PENDING</option>
-        <option value="ASSIGNED">ASSIGNED</option>
-        <option value="IN_PROGRESS">IN_PROGRESS</option>
-        <option value="COMPLETED">COMPLETED</option>
+        {(['PENDING', 'ASSIGNED', 'DRIVER_ON_WAY', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'] as const).map((value) => (
+          <option key={value} value={value}>
+            {rideStatusLabel[value]}
+          </option>
+        ))}
       </Select>
     </div>
     <div className="field">

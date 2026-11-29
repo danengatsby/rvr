@@ -19,6 +19,7 @@ import { useDriversPageState } from '@/features/drivers/hooks/useDriversPageStat
 import { useDriverReports } from '@/features/drivers/hooks/useDriverReports';
 import { useSessionAccess } from '@/hooks/useSessionAccess';
 import { getPremiumFeatureLockedMessage, getRoleFeatureLockedMessage } from '@/utils/accessCopy';
+import { driverStatusLabel, labelFor } from '@/utils/labels';
 
 const driverSections = getAppPageSections('drivers');
 
@@ -208,7 +209,7 @@ export const DriversPage = () => {
                   <div className="hero-kpi">
                     <strong>{activeDriver.fullName}</strong>
                     <div className="muted">
-                      {activeDriver.currentVehiclePlate ?? 'Fără vehicul'} • {activeDriver.status}
+                      {activeDriver.currentVehiclePlate ?? 'Fără vehicul'} • {labelFor(driverStatusLabel, activeDriver.status)}
                     </div>
                   </div>
                   <div className="panel-actions">

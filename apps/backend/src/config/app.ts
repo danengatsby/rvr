@@ -32,6 +32,7 @@ import { ridesRouter } from '@/modules/rides/rides.routes';
 import { trackingRouter } from '@/modules/tracking/tracking.routes';
 import { shiftsRouter } from '@/modules/shifts/shifts.routes';
 import { superAdminRouter } from '@/modules/super-admin/super-admin.routes';
+import { tenantController } from '@/modules/tenant/presentation/tenant.controller';
 import { tenantRouter } from '@/modules/tenant/tenant.routes';
 import { DomainError } from '@/shared/domain/domain.error';
 import { runWithRequestContext } from '@/shared/request-context';
@@ -135,6 +136,9 @@ export const createApp = () => {
   );
   app.use('/api/audit-logs', authenticate, requireRoles('SUPER_ADMIN', 'ADMIN', 'ORG_ADMIN'), auditRouter);
   app.use('/api/billing', authenticate, billingRouter);
+  // Read-only branding for every signed-in staff member (dispatchers included); registered before
+  // the admin-only tenant routes so it is matched first.
+  app.get('/api/tenant/branding', authenticate, tenantController.getBranding);
   app.use('/api/tenant', authenticate, requireRoles('SUPER_ADMIN', 'ADMIN', 'ORG_ADMIN'), tenantRouter);
   app.use('/api/organizations', authenticate, requireRoles('SUPER_ADMIN'), organizationsRouter);
   app.use('/api/super-admin', authenticate, requireRoles('SUPER_ADMIN'), superAdminRouter);

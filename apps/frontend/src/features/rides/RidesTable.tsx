@@ -1,6 +1,7 @@
 import { DataTable, createColumnHelper } from '@/components/shared/DataTable';
 import type { Ride } from '@/types/ride.types';
 import { formatCurrency, formatDate } from '@/utils/formatters';
+import { labelFor, rideStatusLabel } from '@/utils/labels';
 
 type RidesTableProps = {
   rides: Ride[];
@@ -17,7 +18,7 @@ const columns = [
   }),
   columnHelper.accessor('status', {
     header: 'Status',
-    cell: (info) => <span className={`status-chip status-chip-${info.getValue().toLowerCase()}`}>{info.getValue()}</span>,
+    cell: (info) => <span className={`status-chip status-chip-${info.getValue().toLowerCase()}`}>{labelFor(rideStatusLabel, info.getValue())}</span>,
   }),
   columnHelper.accessor('pickupAddress', {
     header: 'Ridicare',

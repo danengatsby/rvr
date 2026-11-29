@@ -27,15 +27,15 @@ const resetBrandingVariables = (root: HTMLElement) => {
 export const useTenantBranding = () => {
   const user = useAuthStore((state) => state.user);
   const tenantSettingsQuery = useQuery({
-    queryKey: queryKeys.tenant.settings(),
-    queryFn: () => apiService.getCurrentTenantSettings(),
+    queryKey: queryKeys.tenant.branding(),
+    queryFn: () => apiService.getTenantBranding(),
     enabled: Boolean(user?.organizationId),
     staleTime: 60_000,
   });
 
   useEffect(() => {
     const root = document.documentElement;
-    const primaryColor = normalizeHex(tenantSettingsQuery.data?.branding.primaryColor);
+    const primaryColor = normalizeHex(tenantSettingsQuery.data?.primaryColor);
 
     if (!primaryColor) {
       resetBrandingVariables(root);
@@ -48,7 +48,7 @@ export const useTenantBranding = () => {
     return () => {
       resetBrandingVariables(root);
     };
-  }, [tenantSettingsQuery.data?.branding.primaryColor]);
+  }, [tenantSettingsQuery.data?.primaryColor]);
 
   return tenantSettingsQuery;
 };

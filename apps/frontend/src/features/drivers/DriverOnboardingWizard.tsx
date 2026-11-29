@@ -16,6 +16,7 @@ import { apiService } from '@/services/api';
 import { queryKeys } from '@/shared/queryKeys';
 import type { Vehicle } from '@/types/vehicle.types';
 import { getErrorMessage } from '@/utils/errors';
+import { labelFor, vehicleCategoryLabel } from '@/utils/labels';
 import {
   DRIVER_ONBOARDING_STEPS,
   DRIVER_OPTIONAL_DOCUMENT_OPTIONS,
@@ -347,7 +348,7 @@ const VehicleStep = ({
           >
             <strong>{vehicle.plateNumber}</strong>
             <span className="muted">
-              {vehicle.brand} {vehicle.model} • {vehicle.category} • {vehicle.year}
+              {vehicle.brand} {vehicle.model} • {vehicle.category ? labelFor(vehicleCategoryLabel, vehicle.category) : 'fără categorie'} • {vehicle.year}
             </span>
           </button>
         ))}

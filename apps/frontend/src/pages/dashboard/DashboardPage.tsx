@@ -7,6 +7,7 @@ import { LiveMap } from '@/features/dashboard/LiveMap';
 import { RevenueChart } from '@/features/dashboard/RevenueChart';
 import { StatsWidgets } from '@/features/dashboard/StatsWidgets';
 import { formatCurrency } from '@/utils/formatters';
+import { labelFor, vehicleStatusLabel } from '@/utils/labels';
 
 const dashboardSections = getAppPageSections('dashboard');
 
@@ -64,7 +65,7 @@ export const DashboardPage = () => {
                   <ul className="list">
                     {dashboardData.unavailableVehicles.map((vehicle) => (
                       <li key={vehicle.id}>
-                        {vehicle.plateNumber} • {vehicle.status} • revizie {vehicle.revizieExpiry ?? 'neplanificată'}
+                        {vehicle.plateNumber} • {labelFor(vehicleStatusLabel, vehicle.status)} • revizie {vehicle.revizieExpiry ?? 'neplanificată'}
                       </li>
                     ))}
                   </ul>

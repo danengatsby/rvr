@@ -13,6 +13,7 @@ import { apiService } from '@/services/api';
 import { queryKeys } from '@/shared/queryKeys';
 import { buildDocumentTitle } from '@/app/router/routeMeta';
 import { tenantSettingsUpdateSchema, type TenantSettingsUpdateSchema } from '@/utils/validators';
+import { labelFor, subscriptionStatusLabel } from '@/utils/labels';
 
 const formatCurrency = (value: number) =>
   new Intl.NumberFormat('ro-RO', {
@@ -65,6 +66,7 @@ export const OrganizationSettingsPage = () => {
     mutationFn: (payload: TenantSettingsUpdateSchema) => apiService.updateCurrentTenantSettings(payload),
     onSuccess: (settings) => {
       queryClient.setQueryData(queryKeys.tenant.settings(), settings);
+      queryClient.setQueryData(queryKeys.tenant.branding(), settings.branding);
       reset({
         branding: settings.branding,
         featureFlags: settings.featureFlags,
@@ -197,7 +199,7 @@ export const OrganizationSettingsPage = () => {
                     <div><strong>Nume:</strong> {settings.organization.name}</div>
                     <div><strong>Slug:</strong> {settings.organization.slug}</div>
                     <div><strong>Plan:</strong> {settings.organization.plan}</div>
-                    <div><strong>Status abonament:</strong> {settings.subscription.status}</div>
+                    <div><strong>Status abonament:</strong> {labelFor(subscriptionStatusLabel, settings.subscription.status)}</div>
                     <div><strong>Billing:</strong> {settings.organization.billingEmail ?? 'Nesetat'}</div>
                   </div>
                 </Card>

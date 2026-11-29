@@ -37,6 +37,7 @@ export const queryKeys = {
   tenant: {
     all: ['tenant'] as const,
     settings: () => [...queryKeys.tenant.all, 'settings'] as const,
+    branding: () => [...queryKeys.tenant.all, 'branding'] as const,
   },
   superAdmin: {
     all: ['super-admin'] as const,

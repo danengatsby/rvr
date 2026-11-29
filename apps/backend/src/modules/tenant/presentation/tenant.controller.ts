@@ -27,6 +27,14 @@ export const tenantController = {
     }
   },
 
+  async getBranding(request: Request, response: Response, next: NextFunction) {
+    try {
+      response.json({ data: await tenantService.getBranding(getCurrentOrganizationId(request)) });
+    } catch (error) {
+      next(error);
+    }
+  },
+
   async updateSettings(request: Request, response: Response, next: NextFunction) {
     try {
       response.json({

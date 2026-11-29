@@ -99,6 +99,11 @@ export const tenantService = {
     return loadCurrentSettings(organizationId);
   },
 
+  /** Name, mark and colors only: every staff member's UI needs them, unlike the full settings. */
+  async getBranding(organizationId: string) {
+    return (await loadCurrentSettings(organizationId)).branding;
+  },
+
   async updateCurrentSettings(organizationId: string, input: TenantSettingsUpdateSchema) {
     const organization = await getOrganizationById(organizationId);
     const existingSettings = readOrganizationSettings(organization.settings);
