@@ -15,7 +15,7 @@ export const RideCreateForm = ({ onCreate }: RideCreateFormProps) => {
     register,
     handleSubmit,
     reset,
-    formState: { isSubmitting },
+    formState: { errors, isSubmitting },
   } = useForm<RideCreateSchema>({
     resolver: zodResolver(rideCreateSchema),
   });
@@ -36,18 +36,22 @@ export const RideCreateForm = ({ onCreate }: RideCreateFormProps) => {
       <div className="field">
         <label htmlFor="pickupAddress">Ridicare</label>
         <Input id="pickupAddress" {...register('pickupAddress')} />
+        {errors.pickupAddress ? <span className="field-error">{errors.pickupAddress.message}</span> : null}
       </div>
       <div className="field">
         <label htmlFor="dropoffAddress">Destinație</label>
         <Input id="dropoffAddress" {...register('dropoffAddress')} />
+        {errors.dropoffAddress ? <span className="field-error">{errors.dropoffAddress.message}</span> : null}
       </div>
       <div className="field">
         <label htmlFor="promoCode">Cod promoțional</label>
-        <Input id="promoCode" placeholder="ex. WELCOME10" {...register('promoCode')} />
+        <Input id="promoCode" placeholder="ex. WELCOME10 (opțional)" {...register('promoCode')} />
+        {errors.promoCode ? <span className="field-error">{errors.promoCode.message}</span> : null}
       </div>
       <div className="field form-grid-full">
         <label htmlFor="notes">Note dispecer</label>
         <Textarea id="notes" {...register('notes')} />
+        {errors.notes ? <span className="field-error">{errors.notes.message}</span> : null}
       </div>
       {errorMessage ? <div className="field-error form-grid-full">{errorMessage}</div> : null}
       <div className="form-grid-full">

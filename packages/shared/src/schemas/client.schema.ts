@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { PAYMENT_METHODS } from '../constants/index.js';
-import { rideCreateSchema } from './ride.schema.js';
+import { optionalPromoCodeSchema, rideCreateSchema } from './ride.schema.js';
 
 export const sendClientOtpSchema = z.object({
   phone: z.string().trim().min(10).max(20),
@@ -20,7 +20,7 @@ export const clientPriceEstimateSchema = z.object({
   pickupLng: z.coerce.number().min(-180).max(180).optional(),
   dropoffLat: z.coerce.number().min(-90).max(90).optional(),
   dropoffLng: z.coerce.number().min(-180).max(180).optional(),
-  promoCode: z.string().trim().min(3).max(64).optional(),
+  promoCode: optionalPromoCodeSchema,
 });
 
 export const clientRideCreateSchema = rideCreateSchema.extend({

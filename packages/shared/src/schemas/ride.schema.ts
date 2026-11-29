@@ -1,6 +1,19 @@
 import { z } from 'zod';
 import { RIDE_CANCEL_REASONS, RIDE_STATUSES } from '../constants/index.js';
 
+// Form inputs submit "" for fields the user left empty; treat that as "not provided".
+const blankToUndefined = (value: unknown) => (typeof value === 'string' && value.trim() === '' ? undefined : value);
+
+export const optionalPromoCodeSchema = z.preprocess(
+  blankToUndefined,
+  z
+    .string()
+    .trim()
+    .min(3, 'Codul promoțional trebuie să aibă minim 3 caractere.')
+    .max(64, 'Codul promoțional poate avea maxim 64 de caractere.')
+    .optional()
+);
+
 export const rideCreateSchema = z.object({
   pickupAddress: z.string().min(5, 'Adresa de ridicare este obligatorie.'),
   dropoffAddress: z.string().min(5, 'Adresa destinației este obligatorie.'),
@@ -8,8 +21,8 @@ export const rideCreateSchema = z.object({
   pickupLng: z.number().min(-180).max(180).optional(),
   dropoffLat: z.number().min(-90).max(90).optional(),
   dropoffLng: z.number().min(-180).max(180).optional(),
-  promoCode: z.string().trim().min(3).max(64).optional(),
-  notes: z.string().max(300).optional(),
+  promoCode: optionalPromoCodeSchema,
+  notes: z.preprocess(blankToUndefined, z.string().max(300, 'Notele pot avea maxim 300 de caractere.').optional()),
 });
 
 export const updateRideStatusSchema = z.object({
