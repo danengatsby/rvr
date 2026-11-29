@@ -8,7 +8,7 @@ import { getSocket } from '@/services/socket';
 import { queryKeys } from '@/shared/queryKeys';
 import { useAuthStore } from '@/store/authStore';
 import type { Driver } from '@/types/driver.types';
-import type { RideCreateSchema } from '@/utils/validators';
+import type { DispatcherRideCreateSchema } from '@taxi/shared';
 import {
   DISPATCH_ALL_DRIVERS_FILTER,
   DISPATCH_ALL_ZONES_FILTER,
@@ -65,7 +65,7 @@ export const useDispatchPageState = () => {
     refetchInterval: 15_000,
   });
   const createRideMutation = useMutation({
-    mutationFn: (payload: RideCreateSchema) => apiService.createRide(payload),
+    mutationFn: (payload: DispatcherRideCreateSchema) => apiService.createRide(payload),
     onSuccess: (ride) => {
       patchRideInActiveQueries(queryClient, ride);
       void invalidateOperationalQueries(queryClient);

@@ -53,7 +53,7 @@ export type PublicRouteMeta = {
   title: string;
 };
 
-export const APP_DOCUMENT_TITLE = 'Taxi Operations Platform';
+export const APP_DOCUMENT_TITLE = 'RVR Taxi Dispecerat';
 
 type RoutePathParamValue = string | number | boolean;
 type RouteSearchParamValue = string | number | boolean | null | undefined;
@@ -71,7 +71,7 @@ export const dashboardPageRouteMeta = {
   stateCopy: {
     loadingMessage: 'Se încarcă dashboard-ul operațional...',
     errorCardTitle: 'Dashboard indisponibil',
-    errorCardDescription: 'Indicatorii live nu au putut fi încărcați din backend.',
+    errorCardDescription: 'Indicatorii live nu au putut fi încărcați. Reîncearcă în câteva momente.',
     errorFallbackMessage: 'Nu am putut încărca dashboard-ul operațional.',
   },
   sections: {
@@ -101,7 +101,7 @@ export const protectedPageRouteMeta: readonly ProtectedPageRouteMeta[] = [
     title: 'Gestionare flotă auto',
     description: 'Administrare vehicule, documente, revizii și atașamente scanate.',
     stateCopy: {
-      loadingMessage: 'Se încarcă flota din backend...',
+      loadingMessage: 'Se încarcă flota...',
       errorCardTitle: 'Flotă indisponibilă',
       errorCardDescription: 'Datele despre vehicule nu au putut fi încărcate.',
       errorFallbackMessage: 'Nu am putut încărca vehiculele.',
@@ -113,10 +113,10 @@ export const protectedPageRouteMeta: readonly ProtectedPageRouteMeta[] = [
       },
       form: {
         title: 'Formular vehicul',
-        description: 'Adăugare sau editare metadate și documente',
+        description: 'Adaugă sau modifică datele și documentele vehiculului',
       },
       documents: {
-        title: 'Upload documente',
+        title: 'Încarcă documente',
         description: 'Încarcă documente direct pentru vehiculul selectat din listă',
       },
     },
@@ -128,9 +128,9 @@ export const protectedPageRouteMeta: readonly ProtectedPageRouteMeta[] = [
     id: 'drivers',
     path: '/drivers',
     title: 'Gestionare șoferi',
-    description: 'Profil complet, documente, status operațional, onboarding și revizie administrativă.',
+    description: 'Profil, documente, disponibilitate, înrolare și verificarea dosarelor.',
     stateCopy: {
-      loadingMessage: 'Se încarcă șoferii din backend...',
+      loadingMessage: 'Se încarcă șoferii...',
       errorCardTitle: 'Șoferi indisponibili',
       errorCardDescription: 'Datele operaționale despre șoferi nu au putut fi încărcate.',
       errorFallbackMessage: 'Nu am putut încărca șoferii.',
@@ -152,11 +152,11 @@ export const protectedPageRouteMeta: readonly ProtectedPageRouteMeta[] = [
         title: 'Documente și avatar',
       },
       account: {
-        title: 'Cont și onboarding',
+        title: 'Cont și înrolare',
       },
       reviewLocked: {
-        title: 'Review restricționat',
-        description: 'Dosarele trimise la review pot fi procesate doar de rolurile administrative.',
+        title: 'Verificare restricționată',
+        description: 'Dosarele trimise la verificare pot fi aprobate doar de administratori.',
       },
       reviewUnavailable: {
         title: 'Revizie indisponibilă',
@@ -164,7 +164,7 @@ export const protectedPageRouteMeta: readonly ProtectedPageRouteMeta[] = [
       },
       reviewEmpty: {
         title: 'Nimic de revizuit',
-        description: 'Toate dosarele noi au fost deja procesate sau încă nu au ajuns la etapa de review.',
+        description: 'Toate dosarele noi au fost verificate sau nu au ajuns încă la verificare.',
       },
     },
     requiredRoles: DRIVERS_ROUTE_ROLES,
@@ -175,25 +175,25 @@ export const protectedPageRouteMeta: readonly ProtectedPageRouteMeta[] = [
     id: 'dispatch',
     path: '/dispatch',
     title: 'Dispecerat live',
-    description: 'Date reale din API pentru curse și șoferi, cu actualizări live de status și locație prin WebSocket.',
+    description: 'Comenzi noi, curse în desfășurare și șoferi pe hartă, actualizate în timp real.',
     stateCopy: {
-      loadingMessage: 'Se încarcă dispeceratul din backend...',
+      loadingMessage: 'Se încarcă dispeceratul...',
       errorCardTitle: 'Dispecerat indisponibil',
-      errorCardDescription: 'Nu am putut încărca cursele sau șoferii pentru modulul live.',
+      errorCardDescription: 'Nu am putut încărca cursele sau șoferii.',
       errorFallbackMessage: 'Nu am putut încărca dispeceratul live.',
     },
     sections: {
       activeRides: {
-        title: 'Curse active și pending',
-        description: 'Dispecerul poate selecta o cursă pentru chat, reasignare manuală sau anulare operațională.',
+        title: 'Curse active și în așteptare',
+        description: 'Selectează o cursă pentru chat cu șoferul, reasignare sau anulare.',
       },
       createRide: {
-        title: 'Creare cursă',
-        description: 'Trimite o cursă reală către backend și actualizează lista operativă.',
+        title: 'Comandă nouă',
+        description: 'Începe cu telefonul clientului, apoi adresele. Cursa pleacă automat la cel mai potrivit șofer.',
       },
       driverChat: {
         title: 'Chat dispecer ↔ șofer',
-        description: 'Conversație live per cursă, persistată în backend.',
+        description: 'Mesajele rămân salvate pe cursă, iar șoferul primește notificare.',
       },
     },
     requiredRoles: DISPATCH_ROUTE_ROLES,
@@ -204,11 +204,11 @@ export const protectedPageRouteMeta: readonly ProtectedPageRouteMeta[] = [
     id: 'rides',
     path: '/rides',
     title: 'Curse și comenzi',
-    description: 'Tabel operațional cu filtre, detaliu cursă și pregătire pentru export server-side.',
+    description: 'Toate cursele, cu filtre și detaliile fiecăreia.',
     stateCopy: {
-      loadingMessage: 'Se încarcă cursele din backend...',
+      loadingMessage: 'Se încarcă cursele...',
       errorCardTitle: 'Curse indisponibile',
-      errorCardDescription: 'Lista curselor nu a putut fi încărcată din backend.',
+      errorCardDescription: 'Lista curselor nu a putut fi încărcată.',
       errorFallbackMessage: 'Nu am putut încărca cursele.',
     },
     sections: {
@@ -218,7 +218,7 @@ export const protectedPageRouteMeta: readonly ProtectedPageRouteMeta[] = [
       },
       table: {
         title: 'Tabel curse',
-        description: 'Paginare server-side și filtre avansate în etapa următoare',
+        description: 'Cele mai recente curse, pe pagini',
       },
     },
     requiredRoles: RIDES_ROUTE_ROLES,
@@ -229,10 +229,10 @@ export const protectedPageRouteMeta: readonly ProtectedPageRouteMeta[] = [
     id: 'operations',
     path: '/operations',
     title: 'Operațiuni',
-    description: 'Planificare ture și jurnal de audit peste evenimentele deja capturate de middleware.',
+    description: 'Planificarea turelor și istoricul acțiunilor din platformă.',
     sections: {
       shiftTemplate: {
-        title: 'Template tură',
+        title: 'Șablon de tură',
         description: 'Salvează intervale reutilizabile pentru planificare rapidă.',
       },
       shiftEditorCreate: {
@@ -244,7 +244,7 @@ export const protectedPageRouteMeta: readonly ProtectedPageRouteMeta[] = [
         description: 'Planificare manuală cu șofer, vehicul și interval exact.',
       },
       activeTemplates: {
-        title: 'Template-uri active',
+        title: 'Șabloane salvate',
         description: 'Intervalele salvate la nivel de organizație.',
       },
       scheduledShifts: {
@@ -253,7 +253,7 @@ export const protectedPageRouteMeta: readonly ProtectedPageRouteMeta[] = [
       },
       auditLog: {
         title: 'Jurnal de audit',
-        description: 'Listă filtrabilă din evenimentele persistate de middleware-ul Prisma.',
+        description: 'Cine a făcut ce și când, cu filtre.',
       },
       auditLocked: {
         title: 'Audit indisponibil',
@@ -268,11 +268,11 @@ export const protectedPageRouteMeta: readonly ProtectedPageRouteMeta[] = [
     id: 'organizationSettings',
     path: '/organization/settings',
     title: 'Setări organizație',
-    description: 'Branding per organizație, feature flags și sumarul abonamentului SaaS curent.',
+    description: 'Numele și culorile firmei, funcțiile active și abonamentul.',
     stateCopy: {
       loadingMessage: 'Se încarcă setările organizației...',
       errorCardTitle: 'Setări indisponibile',
-      errorCardDescription: 'Configurația tenantului curent nu a putut fi încărcată.',
+      errorCardDescription: 'Setările firmei nu au putut fi încărcate.',
       errorFallbackMessage: 'Nu am putut încărca setările organizației.',
     },
     requiredRoles: TENANT_SETTINGS_ROUTE_ROLES,
@@ -291,11 +291,11 @@ export const protectedPageRouteMeta: readonly ProtectedPageRouteMeta[] = [
     id: 'reports',
     path: '/reports',
     title: 'Rapoarte și analize',
-    description: 'KPI-uri operaționale, performanță flotă și export PDF asincron.',
+    description: 'Indicatori operaționali, performanța flotei și export PDF.',
     stateCopy: {
       loadingMessage: 'Se pregătesc rapoartele comparative...',
       errorCardTitle: 'Rapoarte indisponibile',
-      errorCardDescription: 'Setul de rapoarte nu a putut fi încărcat din backend.',
+      errorCardDescription: 'Rapoartele nu au putut fi încărcate.',
       errorFallbackMessage: 'Nu am putut încărca rapoartele.',
     },
     requiredRoles: REPORTS_ROUTE_ROLES,
@@ -310,9 +310,9 @@ export const protectedPageRouteMeta: readonly ProtectedPageRouteMeta[] = [
     title: 'Dashboard comercial SaaS',
     description: 'MRR, distribuție pe planuri și vizibilitate comercială pe toate organizațiile din platformă.',
     stateCopy: {
-      loadingMessage: 'Se încarcă overview-ul comercial SaaS...',
+      loadingMessage: 'Se încarcă situația comercială...',
       errorCardTitle: 'Dashboard SaaS indisponibil',
-      errorCardDescription: 'Datele comerciale cross-tenant nu au putut fi încărcate.',
+      errorCardDescription: 'Datele comerciale ale firmelor nu au putut fi încărcate.',
       errorFallbackMessage: 'Nu am putut încărca dashboard-ul comercial.',
     },
     requiredRoles: SAAS_OVERVIEW_ROUTE_ROLES,
@@ -328,8 +328,8 @@ export type AppPageId = (typeof appPageRouteMeta)[number]['id'];
 export type ProtectedPagePath = (typeof protectedPageRouteMeta)[number]['path'];
 
 export const publicRouteMeta = [
-  { id: 'login', path: '/login', title: 'Autentificare sistem taxi' },
-  { id: 'tracking', path: '/track/:token', title: 'Tracking public cursă' },
+  { id: 'login', path: '/login', title: 'Autentificare' },
+  { id: 'tracking', path: '/track/:token', title: 'Urmărește cursa' },
 ] as const satisfies readonly PublicRouteMeta[];
 
 export type PublicRouteId = (typeof publicRouteMeta)[number]['id'];

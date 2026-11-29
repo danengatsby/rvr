@@ -7,19 +7,19 @@
   --bg-secondary: #eef2f7;
   --bg-surface: rgba(255, 255, 255, 0.82);
   --bg-overlay: rgba(16, 32, 51, 0.08);
-  --sidebar-bg: linear-gradient(180deg, #1c4f97 0%, #153d78 100%);
+  --sidebar-bg: linear-gradient(180deg, var(--brand-ink) 0%, var(--brand-night) 100%);
   --sidebar-text: #f8fafc;
   --sidebar-text-secondary: rgba(248, 250, 252, 0.72);
   --sidebar-text-hover: rgba(248, 250, 252, 0.78);
   --border-color: rgba(16, 32, 51, 0.08);
-  --btn-primary: #0f766e;
-  --btn-primary-hover: #0d5f5a;
+  --btn-primary: var(--brand-primary);
+  --btn-primary-hover: var(--brand-primary-strong);
   --btn-secondary: rgba(16, 32, 51, 0.08);
   --input-bg: #ffffff;
   --input-border: rgba(16, 32, 51, 0.12);
   
   color: var(--text-primary);
-  font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+  font-family: var(--brand-font);
   background:
     radial-gradient(circle at top left, rgba(253, 186, 116, 0.3), transparent 24%),
     radial-gradient(circle at top right, rgba(59, 130, 246, 0.15), transparent 22%),
@@ -36,7 +36,7 @@ html.dark {
   --bg-secondary: #141f33;
   --bg-surface: rgba(20, 31, 51, 0.85);
   --bg-overlay: rgba(240, 244, 248, 0.08);
-  --sidebar-bg: linear-gradient(180deg, #123d78 0%, #0d2c57 100%);
+  --sidebar-bg: linear-gradient(180deg, #0f1d2e 0%, #08111b 100%);
   --sidebar-text: #e0e8f0;
   --sidebar-text-secondary: rgba(224, 232, 240, 0.65);
   --sidebar-text-hover: rgba(224, 232, 240, 0.8);
@@ -2099,4 +2099,227 @@ html.dark .dispatch-rationale-inline {
 
 .route-error-card a.button {
   text-decoration: none;
+}
+
+/* Brand block on the login screen and in the sidebar */
+.login-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.login-brand img {
+  border-radius: 12px;
+}
+
+.login-brand strong {
+  display: block;
+  font-size: 1.15rem;
+  color: var(--text-primary);
+}
+
+.login-brand span {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.field-hint {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.login-help {
+  margin: 0;
+  font-size: 0.88rem;
+  text-align: center;
+}
+
+.sidebar-brand-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  flex-shrink: 0;
+}
+
+/* Phone order form (dispatch) */
+.phone-order {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 24px;
+}
+
+.phone-order-column {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+
+@media (max-width: 960px) {
+  .phone-order {
+    grid-template-columns: 1fr;
+  }
+}
+
+.field-label {
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.client-badge {
+  justify-self: start;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--bg-overlay);
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+.client-badge-known {
+  background: var(--brand-primary-soft);
+  color: var(--brand-primary-strong);
+  font-weight: 600;
+}
+
+.recent-places {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.recent-place {
+  display: grid;
+  max-width: 100%;
+  padding: 8px 12px;
+  border-radius: var(--brand-radius-small);
+  border: 1px solid var(--border-color);
+  background: var(--input-bg);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.88rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.recent-place span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 280px;
+}
+
+.recent-place:hover,
+.recent-place:focus-visible {
+  border-color: var(--btn-primary);
+}
+
+.segmented {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--bg-overlay);
+  justify-self: start;
+}
+
+.segmented-option {
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.segmented-option-active {
+  background: var(--btn-primary);
+  color: #ffffff;
+}
+
+.link-like {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--btn-primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.order-summary {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-height: 48px;
+  padding: 12px 16px;
+  border-radius: var(--brand-radius-small);
+  background: var(--bg-overlay);
+}
+
+.order-summary strong {
+  font-size: 1.4rem;
+}
+
+.order-success {
+  padding: 10px 14px;
+  border-radius: var(--brand-radius-small);
+  background: var(--brand-primary-soft);
+  color: var(--brand-primary-strong);
+  font-weight: 600;
+}
+
+.phone-order-actions {
+  display: flex;
+  gap: 10px;
+}
+
+/* Address autocomplete */
+.address-autocomplete {
+  position: relative;
+  display: grid;
+  gap: 4px;
+}
+
+.address-status {
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.address-status-ok {
+  color: var(--brand-success);
+}
+
+.address-suggestions {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 1200;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+  background: var(--input-bg);
+  box-shadow: 0 18px 40px var(--bg-overlay);
+}
+
+.address-suggestion {
+  display: grid;
+  gap: 2px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.address-suggestion span {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.address-suggestion-active {
+  background: var(--bg-overlay);
 }

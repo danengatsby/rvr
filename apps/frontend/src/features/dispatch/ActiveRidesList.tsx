@@ -9,7 +9,7 @@ type ActiveRidesListProps = {
 
 export const ActiveRidesList = ({ rides, selectedRideId, onSelectRide }: ActiveRidesListProps) => (
   rides.length === 0 ? (
-    <div className="empty-state">Nu există curse pending sau active în acest moment.</div>
+    <div className="empty-state">Nu există curse în așteptare sau active în acest moment.</div>
   ) : (
     <div className="stack">
       {rides.map((ride) => (

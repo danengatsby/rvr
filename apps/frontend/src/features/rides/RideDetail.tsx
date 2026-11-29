@@ -60,14 +60,14 @@ export const RideDetail = ({ ride }: RideDetailProps) => {
 
       if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(nextTrackingLink);
-        setTrackingMessage('Linkul public de tracking a fost copiat în clipboard.');
+        setTrackingMessage('Linkul de urmărire a fost copiat.');
         return;
       }
 
-      setTrackingMessage('Linkul public de tracking a fost generat și poate fi copiat manual.');
+      setTrackingMessage('Linkul de urmărire a fost generat; copiază-l de mai jos.');
     },
     onError: (error) => {
-      setTrackingMessage(getErrorMessage(error, 'Nu am putut genera linkul public de tracking.'));
+      setTrackingMessage(getErrorMessage(error, 'Nu am putut genera linkul de urmărire.'));
     },
   });
 
@@ -184,7 +184,7 @@ export const RideDetail = ({ ride }: RideDetailProps) => {
             <div className="stack">
               {trackingLink ? (
                 <div className="tracking-link-box">
-                  <input value={trackingLink} readOnly aria-label="Link tracking public" />
+                  <input value={trackingLink} readOnly aria-label="Link de urmărire pentru client" />
                   <a href={trackingLink} target="_blank" rel="noreferrer">
                     Deschide tracking
                   </a>
@@ -205,7 +205,7 @@ export const RideDetail = ({ ride }: RideDetailProps) => {
           <div className="panel-header">
             <div>
               <h3>Plată client</h3>
-              <p className="muted">PaymentIntent Stripe și confirmare card pentru curse finalizate.</p>
+              <p className="muted">Plata cu cardul pentru cursele finalizate.</p>
             </div>
             {canPay ? (
               <button type="button" className="btn-primary" onClick={() => setCheckoutOpen(true)}>
@@ -256,7 +256,7 @@ export const RideDetail = ({ ride }: RideDetailProps) => {
                   ) : payment.receiptSentAt ? (
                     'Trimisă pe email'
                   ) : (
-                    'Va fi disponibilă după confirmarea Stripe'
+                    'Va fi disponibilă după confirmarea plății'
                   )}
                 </div>
               </div>

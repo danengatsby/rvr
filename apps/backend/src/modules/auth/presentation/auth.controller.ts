@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from 'express';
-import { changePasswordSchema, loginSchema, tenantRegistrationSchema, type DemoLoginOptions } from '@taxi/shared';
+import { changePasswordSchema, loginSchema, tenantRegistrationSchema, type DemoLoginOptions, type LoginOptions } from '@taxi/shared';
 import { createChangePasswordUseCase } from '@/modules/auth/application/use-cases/change-password.use-case';
 import { createDemoLoginUseCase } from '@/modules/auth/application/use-cases/demo-login.use-case';
 import { createLoginUseCase } from '@/modules/auth/application/use-cases/login.use-case';
@@ -64,6 +64,12 @@ const unwrap = <T>(result: { ok: boolean; value?: T; error?: Error }) => {
   return result.value as T;
 };
 
+const resolveDemoLoginOptions = (): DemoLoginOptions => ({
+  admin: env.DEMO_ADMIN_LOGIN_ENABLED ?? false,
+  driver: env.DEMO_DRIVER_LOGIN_ENABLED ?? false,
+  superAdmin: env.DEMO_SUPER_ADMIN_LOGIN_ENABLED ?? false,
+});
+
 export const authController = {
   async login(request: Request, response: Response, next: NextFunction) {
     try {
@@ -126,14 +132,18 @@ export const authController = {
   },
 
   demoOptions(_request: Request, response: Response) {
-    const data: DemoLoginOptions = {
-      admin: env.DEMO_ADMIN_LOGIN_ENABLED ?? false,
-      driver: env.DEMO_DRIVER_LOGIN_ENABLED ?? false,
-      superAdmin: env.DEMO_SUPER_ADMIN_LOGIN_ENABLED ?? false,
+    response.json({ data: resolveDemoLoginOptions() });
+  },
+
+  loginOptions(_request: Request, response: Response) {
+    const data: LoginOptions = {
+      demo: resolveDemoLoginOptions(),
+      organizationCodeRequired: env.FEATURE_MULTI_TENANT,
     };
 
     response.json({ data });
   },
+
 
   async demoLogin(request: Request, response: Response, next: NextFunction) {
     try {

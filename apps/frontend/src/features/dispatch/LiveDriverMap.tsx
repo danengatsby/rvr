@@ -37,22 +37,22 @@ export const LiveDriverMap = ({ drivers, overview, hasOverviewError }: LiveDrive
 
       {hasOverviewError ? (
         <div className="field-error dispatch-overview-inline-error">
-          Snapshot-ul agregat a eșuat. Harta rămâne pe datele live de șoferi.
+          Sumarul nu a putut fi actualizat. Harta arată în continuare pozițiile live ale șoferilor.
         </div>
       ) : null}
 
       <DispatchMap
         drivers={drivers}
         title="Hartă șoferi live"
-        subtitle="Poziții live și statusuri sincronizate din query-ul de dispatch și din evenimentele Socket.IO."
+        subtitle="Pozițiile și statusurile șoferilor, actualizate în timp real."
       />
 
       {overview?.demandHotspots.length ? (
         <section className="dispatch-overview-panel">
           <div className="dispatch-overview-panel-head">
             <div>
-              <h4>Hotspot-uri de cerere</h4>
-              <div className="muted">Zonele care cer atenție operațională imediată pe baza curselor pending și active.</div>
+              <h4>Zone cu cerere mare</h4>
+              <div className="muted">Zonele cu cele mai multe curse în așteptare sau active.</div>
             </div>
           </div>
           <div className="dispatch-overview-list">
@@ -75,7 +75,7 @@ export const LiveDriverMap = ({ drivers, overview, hasOverviewError }: LiveDrive
 
       {overview ? (
         <div className="muted dispatch-widget-note">
-          Snapshot operațional actualizat {dispatchDateTimeFormatter.format(new Date(overview.generatedAt))}
+          Actualizat la {dispatchDateTimeFormatter.format(new Date(overview.generatedAt))}
         </div>
       ) : null}
     </div>

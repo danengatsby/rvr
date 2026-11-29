@@ -148,7 +148,7 @@ export const DriverReviewPanel = ({ driver }: DriverReviewPanelProps) => {
   const errorMessage =
     localError ??
     (reviewMutation.isError
-      ? getErrorMessage(reviewMutation.error, 'Nu am putut salva decizia de review pentru șofer.')
+      ? getErrorMessage(reviewMutation.error, 'Nu am putut salva decizia de verificare pentru șofer.')
       : null);
 
   return (
@@ -172,7 +172,7 @@ export const DriverReviewPanel = ({ driver }: DriverReviewPanelProps) => {
             ))}
           </div>
         ) : (
-          <div className="empty-state">Șoferul nu are documente de onboarding disponibile pentru review.</div>
+          <div className="empty-state">Șoferul nu are documente de verificat.</div>
         )}
 
         <div className="field">

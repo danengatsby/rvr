@@ -1,6 +1,7 @@
 import type { DashboardSummary, PublicMapConfig } from '@/types/api.types';
 import type { AppNotification } from '@/types/notification.types';
 import { authApi } from './auth.api';
+import { dispatchApi } from './dispatch.api';
 import { api } from './api-client';
 import { driversApi } from './drivers.api';
 import { fleetApi } from './fleet.api';
@@ -65,6 +66,7 @@ type AuditLogListResponse = {
 
 export const apiService = {
   ...authApi,
+  ...dispatchApi,
 
   async getDashboardSummary(): Promise<DashboardSummary> {
     try {

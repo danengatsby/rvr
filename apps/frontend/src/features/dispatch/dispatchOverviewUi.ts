@@ -42,7 +42,7 @@ export const rideAssignmentSourceLabels: Record<RideAssignmentSource, string> = 
   CREATE_RIDE: 'Asignare la creare',
   MANUAL_ASSIGN: 'Asignare manuală',
   MANUAL_REASSIGN: 'Reasignare manuală',
-  AUTO_PENDING_QUEUE: 'Auto-assignment din queue',
+  AUTO_PENDING_QUEUE: 'Alocare automată din coadă',
   AUTO_REASSIGN_AFTER_DRIVER_DECLINE: 'Auto-reasignare după refuz',
 };
 
@@ -68,7 +68,7 @@ export type DispatchAssignmentListSummary = {
 
 export const dispatchRideListFilterLabels: Record<DispatchRideListFilter, string> = {
   all: 'Toate',
-  attempted: 'Assignment încercat',
+  attempted: 'Alocare încercată',
   reassigned: 'Reasignate',
 };
 
@@ -266,13 +266,13 @@ export const matchesDispatchRideSearch = (
 
 export const formatLastSeen = (timestamp?: string) => {
   if (!timestamp) {
-    return 'Fără heartbeat recent';
+    return 'Fără semnal recent';
   }
 
   const date = new Date(timestamp);
 
   if (Number.isNaN(date.getTime())) {
-    return 'Fără heartbeat recent';
+    return 'Fără semnal recent';
   }
 
   return `Ultima activitate ${timeFormatter.format(date)}`;

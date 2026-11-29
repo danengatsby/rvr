@@ -112,9 +112,9 @@ describe('route metadata', () => {
   it('resolves protected page metadata from the shared route map', () => {
     expect(getProtectedPageRouteMeta('/drivers')).toMatchObject({
       title: 'Gestionare șoferi',
-      description: 'Profil complet, documente, status operațional, onboarding și revizie administrativă.',
+      description: 'Profil, documente, disponibilitate, înrolare și verificarea dosarelor.',
       stateCopy: {
-        loadingMessage: 'Se încarcă șoferii din backend...',
+        loadingMessage: 'Se încarcă șoferii...',
         errorCardTitle: 'Șoferi indisponibili',
         errorCardDescription: 'Datele operaționale despre șoferi nu au putut fi încărcate.',
         errorFallbackMessage: 'Nu am putut încărca șoferii.',
@@ -132,8 +132,8 @@ describe('route metadata', () => {
       path: '/',
     });
     expect(getAppPageSections('dispatch').activeRides).toMatchObject({
-      title: 'Curse active și pending',
-      description: 'Dispecerul poate selecta o cursă pentru chat, reasignare manuală sau anulare operațională.',
+      title: 'Curse active și în așteptare',
+      description: 'Selectează o cursă pentru chat cu șoferul, reasignare sau anulare.',
     });
     expect(getAppPageSections('drivers').reviewUnavailable).toMatchObject({
       title: 'Revizie indisponibilă',
@@ -141,7 +141,7 @@ describe('route metadata', () => {
     });
     expect(getAppPageSections('operations').auditLog).toMatchObject({
       title: 'Jurnal de audit',
-      description: 'Listă filtrabilă din evenimentele persistate de middleware-ul Prisma.',
+      description: 'Cine a făcut ce și când, cu filtre.',
     });
     expect(getAppPagePath('paymentComplete')).toBe('/rides/payment-complete');
     expect(buildAppPagePathWithSearch('rides', { rideId: 'ride_1', empty: '', missing: undefined })).toBe(
@@ -169,7 +169,7 @@ describe('route metadata', () => {
     });
     expect(buildDocumentTitle('Dispecerat live')).toBe(`Dispecerat live | ${APP_DOCUMENT_TITLE}`);
     expect(getPublicRouteMeta('login')).toMatchObject({
-      title: 'Autentificare sistem taxi',
+      title: 'Autentificare',
     });
     expect(getPublicRoutePath('login')).toBe('/login');
     expect(getPublicRoutePath('tracking')).toBe('/track/:token');

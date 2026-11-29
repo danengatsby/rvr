@@ -597,13 +597,13 @@ export const DriverOnboardingWizard = ({ onClose, resumeDriverId }: DriverOnboar
   );
 
   if (resumeDriverId && onboardingStatusQuery.isPending) {
-    return <div className="empty-state">Se încarcă dosarul de onboarding salvat...</div>;
+    return <div className="empty-state">Se încarcă dosarul de înrolare salvat...</div>;
   }
 
   if (resumeDriverId && onboardingStatusQuery.isError) {
     return (
       <div className="field-error">
-        {getErrorMessage(onboardingStatusQuery.error, 'Nu am putut relua dosarul de onboarding selectat.')}
+        {getErrorMessage(onboardingStatusQuery.error, 'Nu am putut relua dosarul de înrolare selectat.')}
       </div>
     );
   }
@@ -651,14 +651,14 @@ export const DriverOnboardingWizard = ({ onClose, resumeDriverId }: DriverOnboar
           isPending={createDriverMutation.isPending || updateOnboardingMutation.isPending}
           errorMessage={
             createDriverMutation.isError
-              ? getErrorMessage(createDriverMutation.error, 'Nu am putut crea dosarul de onboarding.')
+              ? getErrorMessage(createDriverMutation.error, 'Nu am putut crea dosarul de înrolare.')
               : updateOnboardingMutation.isError
                 ? getErrorMessage(updateOnboardingMutation.error, 'Nu am putut salva datele personale ale dosarului.')
                 : null
           }
           defaultValues={personalDataDefaults}
           submitLabel={
-            driverId ? 'Salvează datele personale' : 'Creează dosar onboarding'
+            driverId ? 'Salvează datele personale' : 'Creează dosar de înrolare'
           }
         />
       ) : null}
@@ -708,7 +708,7 @@ export const DriverOnboardingWizard = ({ onClose, resumeDriverId }: DriverOnboar
           isLoading={vehiclesQuery.isPending}
           errorMessage={
             assignVehicleMutation.isError
-              ? getErrorMessage(assignVehicleMutation.error, 'Nu am putut aloca vehiculul pentru onboarding.')
+              ? getErrorMessage(assignVehicleMutation.error, 'Nu am putut aloca vehiculul pentru înrolare.')
               : vehiclesQuery.isError
                 ? getErrorMessage(vehiclesQuery.error, 'Nu am putut încărca vehiculele disponibile.')
                 : null

@@ -7,7 +7,7 @@ import { DispatchQueuePanel } from '@/features/dispatch/DispatchQueuePanel';
 import { DriverChat } from '@/features/dispatch/DriverChat';
 import { LiveDriverMap } from '@/features/dispatch/LiveDriverMap';
 import { RideAssignmentPanel } from '@/features/dispatch/RideAssignmentPanel';
-import { RideCreateForm } from '@/features/dispatch/RideCreateForm';
+import { PhoneOrderForm } from '@/features/dispatch/PhoneOrderForm';
 import { RideHistoryDrawer } from '@/features/dispatch/RideHistoryDrawer';
 import {
   dispatchRideStatusFilterLabels,
@@ -67,7 +67,7 @@ export const DispatchPage = () => {
             </Select>
           </label>
           <label className="dispatch-select-filter">
-            <span>SLA așteptare</span>
+            <span>Timp de așteptare</span>
             <Select value={rideWaitFilter} onChange={(event) => updateRideWaitFilter(event.target.value as typeof rideWaitFilter)}>
               {dispatchRideWaitFilters.map((filter) => (
                 <option key={filter} value={filter}>
@@ -101,6 +101,14 @@ export const DispatchPage = () => {
     >
       <AppPageDataState isPending={isPending} isError={hasError} error={error}>
         <div className="dispatch-grid">
+          <div className="dispatch-panel-full">
+            <Card
+              title={dispatchSections.createRide.title}
+              description={dispatchSections.createRide.description}
+            >
+              <PhoneOrderForm onCreate={(payload) => createRideMutation.mutateAsync(payload)} />
+            </Card>
+          </div>
           <div className="dispatch-panel-full">
             <LiveDriverMap
               drivers={activeDrivers}
@@ -143,17 +151,7 @@ export const DispatchPage = () => {
               />
             </Card>
           </div>
-          <div className="dispatch-row">
-            <Card
-              title={dispatchSections.createRide.title}
-              description={dispatchSections.createRide.description}
-            >
-              <RideCreateForm
-                onCreate={async (payload) => {
-                  await createRideMutation.mutateAsync(payload);
-                }}
-              />
-            </Card>
+          <div className="dispatch-panel-full">
             <Card
               title={dispatchSections.driverChat.title}
               description={dispatchSections.driverChat.description}

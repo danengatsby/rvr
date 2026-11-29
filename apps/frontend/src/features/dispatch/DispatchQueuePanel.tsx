@@ -27,7 +27,7 @@ export const DispatchQueuePanel = ({
 }: DispatchQueuePanelProps) => {
   if (isPending && !overview) {
     return (
-      <Card title="Dispatch queue" description="Primele curse care cer intervenție, asignare sau follow-up din partea dispecerului.">
+      <Card title="Coada de comenzi" description="Cursele care așteaptă o decizie, cele mai vechi primele.">
         <div className="empty-state">Se încarcă coada de dispatch...</div>
       </Card>
     );
@@ -35,7 +35,7 @@ export const DispatchQueuePanel = ({
 
   if (isError && !overview) {
     return (
-      <Card title="Dispatch queue indisponibil" description="Nu am putut încărca snapshot-ul pentru coada de curse.">
+      <Card title="Coada de comenzi indisponibilă" description="Nu am putut încărca coada de curse.">
         <div className="field-error">{getErrorMessage(error, 'Nu am putut încărca lista de curse pending.')}</div>
       </Card>
     );
@@ -49,8 +49,8 @@ export const DispatchQueuePanel = ({
 
   return (
     <Card
-      title="Dispatch queue"
-      description="Coada pending ordonată după vechime, pentru ca dispecerul să vadă imediat ce trebuie tratat primul."
+      title="Coada de comenzi"
+      description="Cursele care așteaptă o decizie, cele mai vechi primele."
       actions={<span className="muted">Actualizat {dispatchDateTimeFormatter.format(new Date(overview.generatedAt))}</span>}
     >
       <div className="dispatch-overview-metrics dispatch-overview-metrics-triple">

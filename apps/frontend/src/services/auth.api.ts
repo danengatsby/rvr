@@ -1,5 +1,5 @@
 import type { AuthSession, LoginPayload } from '@/types/auth.types';
-import type { DemoLoginOptions, TenantRegistrationInput } from '@taxi/shared';
+import type { LoginOptions, TenantRegistrationInput } from '@taxi/shared';
 import { api, persistTenantSlug, readStoredTenantSlug, refreshAccessToken } from './api-client';
 import { toUserFacingError } from './api-helpers';
 
@@ -12,8 +12,8 @@ export const authApi = {
     return refreshAccessToken();
   },
 
-  async getDemoOptions(): Promise<DemoLoginOptions> {
-    const response = await api.get<{ data: DemoLoginOptions }>('/api/auth/demo-options');
+  async getLoginOptions(): Promise<LoginOptions> {
+    const response = await api.get<{ data: LoginOptions }>('/api/auth/login-options');
     return response.data.data;
   },
   async demoLogin(): Promise<AuthSession> {

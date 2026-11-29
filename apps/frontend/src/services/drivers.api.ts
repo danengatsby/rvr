@@ -35,7 +35,7 @@ export const driversApi = {
       const response = await api.post<{ data: Driver }>('/api/drivers/onboard', payload);
       return response.data.data;
     } catch (error) {
-      throw toUserFacingError(error, 'Nu am putut crea dosarul de onboarding pentru șofer.');
+      throw toUserFacingError(error, 'Nu am putut crea dosarul de înrolare pentru șofer.');
     }
   },
 
@@ -44,7 +44,7 @@ export const driversApi = {
       const response = await api.get<{ data: DriverOnboardingStatusResponse }>(`/api/drivers/${driverId}/onboarding-status`);
       return response.data.data;
     } catch (error) {
-      throw toUserFacingError(error, 'Nu am putut încărca statusul dosarului de onboarding.');
+      throw toUserFacingError(error, 'Nu am putut încărca statusul dosarului de înrolare.');
     }
   },
 
@@ -56,7 +56,7 @@ export const driversApi = {
       const response = await api.patch<{ data: Driver }>(`/api/drivers/${driverId}/onboarding`, payload);
       return response.data.data;
     } catch (error) {
-      throw toUserFacingError(error, 'Nu am putut salva progresul dosarului de onboarding.');
+      throw toUserFacingError(error, 'Nu am putut salva progresul dosarului de înrolare.');
     }
   },
 
@@ -65,7 +65,7 @@ export const driversApi = {
       const response = await api.get<{ data: Driver[] }>('/api/drivers/pending-review');
       return response.data.data;
     } catch (error) {
-      throw toUserFacingError(error, 'Nu am putut încărca șoferii în așteptare pentru review.');
+      throw toUserFacingError(error, 'Nu am putut încărca șoferii în așteptare pentru verificare.');
     }
   },
 
@@ -143,7 +143,7 @@ export const driversApi = {
       const response = await api.post<{ data: DriverDocument }>(`/api/drivers/${driverId}/documents`, payload);
       return response.data.data;
     } catch (error) {
-      throw toUserFacingError(error, 'Nu am putut salva documentul de onboarding al șoferului.');
+      throw toUserFacingError(error, 'Nu am putut salva documentul de înrolare al șoferului.');
     }
   },
 
@@ -165,7 +165,7 @@ export const driversApi = {
       });
       return response.data;
     } catch (error) {
-      throw toUserFacingError(error, 'Nu am putut încărca preview-ul documentului șoferului.');
+      throw toUserFacingError(error, 'Nu am putut încărca previzualizarea documentului șoferului.');
     }
   },
 
@@ -174,7 +174,7 @@ export const driversApi = {
       const response = await api.post<{ data: Driver }>(`/api/drivers/${driverId}/vehicle`, { vehicleId });
       return response.data.data;
     } catch (error) {
-      throw toUserFacingError(error, 'Nu am putut aloca vehiculul pentru onboarding.');
+      throw toUserFacingError(error, 'Nu am putut aloca vehiculul pentru înrolare.');
     }
   },
 
@@ -183,7 +183,7 @@ export const driversApi = {
       const response = await api.post<{ data: { ok: true } }>(`/api/drivers/${driverId}/review`, payload);
       return response.data.data;
     } catch (error) {
-      throw toUserFacingError(error, 'Nu am putut salva decizia de review pentru șofer.');
+      throw toUserFacingError(error, 'Nu am putut salva decizia de verificare pentru șofer.');
     }
   },
 

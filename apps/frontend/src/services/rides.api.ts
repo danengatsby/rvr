@@ -1,6 +1,6 @@
 import type { ActiveRideFilters, PaginatedResponse, RideListFilters } from '@/types/api.types';
 import type { Ride } from '@/types/ride.types';
-import type { RideCreateSchema } from '@/utils/validators';
+import type { DispatcherRideCreateSchema } from '@taxi/shared';
 import { api } from './api-client';
 import { buildQueryConfig, toUserFacingError } from './api-helpers';
 import type {
@@ -49,7 +49,7 @@ export const ridesApi = {
       const response = await api.get<{ data: RideTrackingLink }>(`/api/rides/${rideId}/tracking-link`);
       return response.data.data;
     } catch (error) {
-      throw toUserFacingError(error, 'Nu am putut genera linkul public de tracking.');
+      throw toUserFacingError(error, 'Nu am putut genera linkul de urmărire.');
     }
   },
 
@@ -88,7 +88,7 @@ export const ridesApi = {
       });
       return response.data.data;
     } catch (error) {
-      throw toUserFacingError(error, 'Nu am putut inițializa plata Stripe pentru cursa selectată.');
+      throw toUserFacingError(error, 'Nu am putut porni plata cu cardul pentru cursa selectată.');
     }
   },
 
@@ -130,7 +130,7 @@ export const ridesApi = {
     }
   },
 
-  async createRide(payload: RideCreateSchema): Promise<Ride> {
+  async createRide(payload: DispatcherRideCreateSchema): Promise<Ride> {
     try {
       const response = await api.post<{ data: Ride }>('/api/rides', payload);
       return response.data.data;

@@ -60,7 +60,7 @@ export const Navbar = () => {
             {notificationsError ? <div className="field-error">{notificationsError}</div> : null}
           </div>
           <Button type="button" variant="ghost" onClick={() => void logout()} disabled={isLoggingOut}>
-            {isLoggingOut ? 'Logout...' : 'Logout'}
+            {isLoggingOut ? 'Se iese...' : 'Ieși din cont'}
           </Button>
           <Button
             type="button"

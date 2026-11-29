@@ -45,16 +45,16 @@ export const RideAssignmentPanel = ({
 }: RideAssignmentPanelProps) => {
   if (isPending && !overview) {
     return (
-      <Card title="Ride assignment" description="Șoferii disponibili și indicatorii SLA pentru următoarea decizie de dispatch.">
-        <div className="empty-state">Se încarcă datele pentru assignment...</div>
+      <Card title="Alocare șofer" description="Șoferii disponibili și timpii de așteptare, pentru următoarea alocare.">
+        <div className="empty-state">Se încarcă datele pentru alocare...</div>
       </Card>
     );
   }
 
   if (isError && !overview) {
     return (
-      <Card title="Ride assignment indisponibil" description="Nu am putut încărca snapshot-ul de assignment.">
-        <div className="field-error">{getErrorMessage(error, 'Nu am putut încărca șoferii disponibili pentru assignment.')}</div>
+      <Card title="Alocarea nu poate fi afișată" description="Nu am putut încărca datele de alocare.">
+        <div className="field-error">{getErrorMessage(error, 'Nu am putut încărca șoferii disponibili.')}</div>
       </Card>
     );
   }
@@ -69,8 +69,8 @@ export const RideAssignmentPanel = ({
 
   return (
     <Card
-      title="Ride assignment"
-      description="Contextul operațional pentru selecția șoferului și monitorizarea SLA-urilor până la pickup."
+      title="Alocare șofer"
+      description="De ce a fost ales șoferul și cât așteaptă clientul până la preluare."
       actions={<span className="muted">Actualizat {dispatchDateTimeFormatter.format(new Date(overview.generatedAt))}</span>}
     >
       <div className="dispatch-overview-metrics dispatch-overview-metrics-compact">
@@ -115,8 +115,8 @@ export const RideAssignmentPanel = ({
             <div className="dispatch-rationale-block">
               <div className="dispatch-overview-panel-head">
                 <div>
-                  <h4>Ultimul rationale persistat</h4>
-                  <div className="muted">Payload-ul curent din `ride.assignment-requested` pentru această cursă.</div>
+                  <h4>Motivul ultimei alocări</h4>
+                  <div className="muted">Criteriile alocării automate pentru această cursă.</div>
                 </div>
                 <span className="badge badge-blue">{rideAssignmentSourceLabels[latestAssignmentRequested.source]}</span>
               </div>
@@ -139,7 +139,7 @@ export const RideAssignmentPanel = ({
                 </div>
                 <div className="dispatch-rationale-detail dispatch-rationale-detail-wide">
                   <span>Motiv</span>
-                  <strong>{latestAssignmentRequested.reason ?? 'Fără motiv explicit persistat'}</strong>
+                  <strong>{latestAssignmentRequested.reason ?? 'Fără motiv înregistrat'}</strong>
                 </div>
               </div>
               {latestAssignmentRequested.score ? (
@@ -157,15 +157,15 @@ export const RideAssignmentPanel = ({
                     <strong>{latestAssignmentRequested.score.distanceKm.toFixed(1)} km</strong>
                   </div>
                   <div className="dispatch-rationale-score-card">
-                    <span>ETA pickup</span>
+                    <span>Timp până la client</span>
                     <strong>{latestAssignmentRequested.score.etaMin} min</strong>
                   </div>
                   <div className="dispatch-rationale-score-card">
-                    <span>Scor ETA</span>
+                    <span>Scor timp</span>
                     <strong>{latestAssignmentRequested.score.eta.toFixed(1)}</strong>
                   </div>
                   <div className="dispatch-rationale-score-card">
-                    <span>Freshness</span>
+                    <span>Poziție recentă</span>
                     <strong>{latestAssignmentRequested.score.freshness.toFixed(1)}</strong>
                   </div>
                   <div className="dispatch-rationale-score-card">
@@ -177,7 +177,7 @@ export const RideAssignmentPanel = ({
                     <strong>{latestAssignmentRequested.score.experience.toFixed(1)}</strong>
                   </div>
                   <div className="dispatch-rationale-score-card">
-                    <span>Profit pickup</span>
+                    <span>Cost drum gol</span>
                     <strong>{latestAssignmentRequested.score.profitability.toFixed(1)}</strong>
                   </div>
                   <div className="dispatch-rationale-score-card">
@@ -189,7 +189,7 @@ export const RideAssignmentPanel = ({
                     </strong>
                   </div>
                   <div className="dispatch-rationale-score-card">
-                    <span>Prioritate corporate</span>
+                    <span>Prioritate firme</span>
                     <strong>
                       {latestAssignmentRequested.score.corporatePriority > 0
                         ? `Da (+${latestAssignmentRequested.score.corporatePriority.toFixed(0)})`
@@ -209,13 +209,13 @@ export const RideAssignmentPanel = ({
                   </div>
                   <div className="dispatch-rationale-detail">
                     <span>Motiv reasignare</span>
-                    <strong>{latestReassignment.reason ?? 'Fără motiv explicit persistat'}</strong>
+                    <strong>{latestReassignment.reason ?? 'Fără motiv înregistrat'}</strong>
                   </div>
                 </div>
               ) : null}
             </div>
           ) : (
-            <div className="muted">Nu există încă un payload de assignment persistat pentru cursa selectată.</div>
+            <div className="muted">Cursa selectată nu are încă o alocare automată.</div>
           )}
         </section>
       ) : (
@@ -225,21 +225,21 @@ export const RideAssignmentPanel = ({
       <section className="dispatch-overview-panel">
         <div className="dispatch-overview-panel-head">
           <div>
-            <h4>SLA de urmărit</h4>
+            <h4>Timpi de urmărit</h4>
             <div className="muted">Aceste valori ar trebui să dicteze escaladările operaționale.</div>
           </div>
         </div>
         <div className="dispatch-overview-stats">
           <div className="dispatch-overview-stat-row">
-            <span>Pending peste 5 minute</span>
+            <span>În așteptare peste 5 minute</span>
             <strong>{overview.sla.pendingOver5Minutes}</strong>
           </div>
           <div className="dispatch-overview-stat-row">
-            <span>Pending peste 10 minute</span>
+            <span>În așteptare peste 10 minute</span>
             <strong>{overview.sla.pendingOver10Minutes}</strong>
           </div>
           <div className="dispatch-overview-stat-row">
-            <span>Asignate, pickup în așteptare</span>
+            <span>Alocate, așteaptă preluarea</span>
             <strong>{overview.sla.assignedAwaitingPickup}</strong>
           </div>
           <div className="dispatch-overview-stat-row">
@@ -247,7 +247,7 @@ export const RideAssignmentPanel = ({
             <strong>{overview.sla.driverEnRoute}</strong>
           </div>
           <div className="dispatch-overview-stat-row">
-            <span>Asignate peste 10 minute</span>
+            <span>Alocate de peste 10 minute</span>
             <strong>{overview.sla.assignedOver10Minutes}</strong>
           </div>
           <div className="dispatch-overview-stat-row">
@@ -255,11 +255,11 @@ export const RideAssignmentPanel = ({
             <strong>{overview.sla.driverEnRouteOver15Minutes}</strong>
           </div>
           <div className="dispatch-overview-stat-row">
-            <span>Corporate în așteptare</span>
+            <span>Comenzi firme în așteptare</span>
             <strong>{overview.sla.corporatePendingRides}</strong>
           </div>
           <div className="dispatch-overview-stat-row">
-            <span>Corporate peste 5 minute</span>
+            <span>Comenzi firme peste 5 minute</span>
             <strong>{overview.sla.corporateOver5Minutes}</strong>
           </div>
         </div>
@@ -269,7 +269,7 @@ export const RideAssignmentPanel = ({
         <div className="dispatch-overview-panel-head">
           <div>
             <h4>Top șoferi disponibili</h4>
-            <div className="muted">Ordonare după ultima activitate, utilă pentru assignment-ul manual.</div>
+            <div className="muted">Cei mai recent activi primii, pentru alocarea manuală.</div>
           </div>
           <span className="badge badge-green">{overview.availableDrivers.length}</span>
         </div>
@@ -290,7 +290,7 @@ export const RideAssignmentPanel = ({
             ))}
           </div>
         ) : (
-          <div className="muted">Nu există șoferi disponibili pentru assignment.</div>
+          <div className="muted">Nu există șoferi disponibili acum.</div>
         )}
       </section>
     </Card>

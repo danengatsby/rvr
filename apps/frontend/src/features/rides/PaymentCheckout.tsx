@@ -134,7 +134,7 @@ export const PaymentCheckout = ({ open, rideId, amount, onClose, onSuccess }: Pa
     return (
       <Modal title="Plată indisponibilă" open={open} onClose={onClose}>
         <div className="field-error">
-          <code>VITE_STRIPE_PUBLISHABLE_KEY</code> nu este configurat. Checkout-ul nu poate fi încărcat.
+          Plata cu cardul nu este configurată încă. Contactează administratorul platformei.
         </div>
       </Modal>
     );
