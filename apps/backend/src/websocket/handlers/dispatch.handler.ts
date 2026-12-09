@@ -130,7 +130,15 @@ export const registerDispatchHandler = (io: Server, socket: Socket) => {
             return;
           }
 
-          await runWithAuthenticatedSocketTenant(user, updateDriverStatus, targetDriver.organization);
+          await runWithAuthenticatedSocketTenant(
+            user,
+            updateDriverStatus,
+            {
+              organizationId: targetDriver.organization.id,
+              plan: targetDriver.organization.plan,
+              slug: targetDriver.organization.slug,
+            }
+          );
         } else {
           await runWithAuthenticatedSocketTenant(user, updateDriverStatus);
         }

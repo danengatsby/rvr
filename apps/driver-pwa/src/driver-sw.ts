@@ -38,8 +38,9 @@ const replayQueuedRequests = async (queue: Queue) => {
   let entry = await queue.shiftRequest();
 
   while (entry) {
+    const currentEntry = entry;
     try {
-      let response = await fetch(entry.request.clone(), { credentials: 'include' });
+      let response = await fetch(currentEntry.request.clone(), { credentials: 'include' });
 
       if (response.status === 401) {
         const refreshResponse = await fetch('/api/auth/refresh', {
@@ -54,9 +55,9 @@ const replayQueuedRequests = async (queue: Queue) => {
 
         if (typeof accessToken === 'string' && accessToken.length > 0) {
           await saveServiceWorkerAccessToken(accessToken);
-          const headers = new Headers(entry.request.headers);
+          const headers = new Headers(currentEntry.request.headers);
           headers.set('Authorization', `Bearer ${accessToken}`);
-          const retryRequest = new Request(entry.request.clone(), { headers, credentials: 'include' });
+          const retryRequest = new Request(currentEntry.request.clone(), { headers, credentials: 'include' });
           response = await fetch(retryRequest);
         } else {
           await announceQueuedRequestFailure(
@@ -69,7 +70,7 @@ const replayQueuedRequests = async (queue: Queue) => {
 
       if (!response.ok) {
         if ([408, 425, 429].includes(response.status) || response.status >= 500) {
-          await queue.unshiftRequest(entry);
+          await queue.unshiftRequest(currentEntry);
           throw new Error(`Retryable queued request response: ${response.status}`);
         }
 
@@ -79,7 +80,7 @@ const replayQueuedRequests = async (queue: Queue) => {
       }
     } catch (error) {
       if (!(error instanceof Error && error.message.startsWith('Retryable queued request response:'))) {
-        await queue.unshiftRequest(entry);
+        await queue.unshiftRequest(currentEntry);
       }
       throw error;
     }
@@ -110,6 +111,12 @@ const getPluginQueue = (plugin: BackgroundSyncPlugin) => (plugin as unknown as {
 
 const locationQueue = getPluginQueue(locationSyncPlugin);
 const statusQueue = getPluginQueue(statusSyncPlugin);
+
+const clearQueue = async (queue: Queue) => {
+  while (await queue.shiftRequest()) {
+    // Shift each persisted request until the queue is empty.
+  }
+};
 
 const focusOrOpenClient = async (targetUrl: string) => {
   const matchedClients = await self.clients.matchAll({
@@ -291,7 +298,7 @@ self.addEventListener('message', (event: ExtendableMessageEvent) => {
 
   if (message.type === 'DRIVER_SW_CLEAR_QUEUES') {
     event.waitUntil(
-      Promise.all([locationQueue.clear(), statusQueue.clear(), saveServiceWorkerAccessToken(null)])
+      Promise.all([clearQueue(locationQueue), clearQueue(statusQueue), saveServiceWorkerAccessToken(null)])
     );
   }
 });
