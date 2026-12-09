@@ -288,6 +288,22 @@ export const protectedPageRouteMeta: readonly ProtectedPageRouteMeta[] = [
     breadcrumbLabel: 'Confirmare plată',
   },
   {
+    id: 'analytics',
+    path: '/analytics',
+    title: 'Analytics',
+    description: 'O imagine clară asupra veniturilor, flotei și activității echipei.',
+    stateCopy: {
+      loadingMessage: 'Se pregătesc datele de analytics...',
+      errorCardTitle: 'Analytics indisponibil',
+      errorCardDescription: 'Datele de performanță nu au putut fi încărcate.',
+      errorFallbackMessage: 'Nu am putut încărca datele de analytics.',
+    },
+    requiredRoles: REPORTS_ROUTE_ROLES,
+    requiredPlans: PREMIUM_REPORT_PLANS,
+    navigationLabel: 'Analytics',
+    breadcrumbLabel: 'Analytics',
+  },
+  {
     id: 'reports',
     path: '/reports',
     title: 'Rapoarte și analize',
