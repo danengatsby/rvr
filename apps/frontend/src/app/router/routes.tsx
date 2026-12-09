@@ -21,7 +21,6 @@ const OrganizationSettingsPage = lazy(() =>
   import('@/pages/organization-settings').then((module) => ({ default: module.OrganizationSettingsPage }))
 );
 const ReportsPage = lazy(() => import('@/pages/reports').then((module) => ({ default: module.ReportsPage })));
-const AnalyticsPage = lazy(() => import('@/pages/analytics').then((module) => ({ default: module.AnalyticsPage })));
 const SaasOverviewPage = lazy(() => import('@/pages/super-admin').then((module) => ({ default: module.SaasOverviewPage })));
 const TrackingPage = lazy(() => import('@/pages/tracking').then((module) => ({ default: module.TrackingPage })));
 
@@ -82,7 +81,6 @@ const appPageElements: Record<AppPageId, ReactNode> = {
   organizationSettings: <OrganizationSettingsPage />,
   paymentComplete: <PaymentCompletePage />,
   reports: <ReportsPage />,
-  analytics: <AnalyticsPage />,
   saasOverview: <SaasOverviewPage />,
 };
 
