@@ -171,7 +171,7 @@ describe('tenant middleware helpers', () => {
 
     expect(findOrganization).toHaveBeenCalledWith({
       where: { slug: 'super-admin', isActive: true },
-      select: { id: true, plan: true, slug: true },
+      select: { id: true, plan: true, slug: true, timezone: true },
     });
     expect(response.status).toHaveBeenCalledWith(404);
     expect(next).not.toHaveBeenCalled();

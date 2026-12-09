@@ -20,33 +20,18 @@ describe('client auth store', () => {
     vi.clearAllMocks();
   });
 
-  it('stores the authenticated client session and persists it under the app storage key', () => {
+  it('stores the authenticated client session in memory only', () => {
     useAuthStore.getState().setSession(session);
 
     expect(useAuthStore.getState().session).toEqual(session);
-
-    const persistedPayload = JSON.parse(String(vi.mocked(localStorage.setItem).mock.lastCall?.[1]));
-    expect(vi.mocked(localStorage.setItem).mock.lastCall?.[0]).toBe('taxi-client-session');
-    expect(persistedPayload).toEqual({
-      state: {
-        session,
-      },
-      version: 0,
-    });
+    expect(vi.mocked(localStorage.setItem)).not.toHaveBeenCalled();
   });
 
-  it('clears the persisted session on logout', () => {
+  it('clears the in-memory session on logout', () => {
     useAuthStore.getState().setSession(session);
     useAuthStore.getState().clearSession();
 
     expect(useAuthStore.getState().session).toBeNull();
-
-    const persistedPayload = JSON.parse(String(vi.mocked(localStorage.setItem).mock.lastCall?.[1]));
-    expect(persistedPayload).toEqual({
-      state: {
-        session: null,
-      },
-      version: 0,
-    });
+    expect(vi.mocked(localStorage.setItem)).not.toHaveBeenCalled();
   });
 });

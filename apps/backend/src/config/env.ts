@@ -245,10 +245,6 @@ const envSchema = z.object({
 const parsedEnv = envSchema.parse(process.env);
 const metricsEnabled = parsedEnv.METRICS_ENABLED ?? parsedEnv.NODE_ENV !== 'production';
 
-if (parsedEnv.NODE_ENV === 'production' && metricsEnabled && !parsedEnv.METRICS_TOKEN?.trim()) {
-  throw new Error('METRICS_TOKEN is required when METRICS_ENABLED=true in production.');
-}
-
 const resolvedEnv = {
   ...parsedEnv,
   DEMO_ADMIN_LOGIN_ENABLED:
