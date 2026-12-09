@@ -94,6 +94,7 @@ describe('backend integration', () => {
       process.env.SEED_DISPATCHER_PASSWORD = 'admin12345';
       process.env.SEED_DRIVER_PASSWORD = 'admin12345';
       process.env.FEATURE_MULTI_TENANT = 'true';
+      process.env.DEFAULT_TENANT_SLUG = 'default';
       process.env.OUTBOX_POLL_INTERVAL_MS = '25';
       process.env.OUTBOX_CLAIM_TTL_MS = '500';
       process.env.OUTBOX_RETRY_BASE_DELAY_MS = '50';
@@ -3445,6 +3446,7 @@ describe('backend integration', () => {
       .send({
         pickupAddress: 'Bd. Ștefan cel Mare 10, Iași',
         dropoffAddress: 'Strada Sărărie 12, Iași',
+        paymentMethod: 'CASH',
       })
       .expect(201);
 
@@ -3546,7 +3548,9 @@ describe('backend integration', () => {
       }),
     ]);
 
-    expect(payment?.status).toBe('PENDING');
+    expect(payment?.status).toBe('COMPLETED');
+    expect(payment?.method).toBe('CASH');
+    expect(payment?.paidAt).toEqual(expect.any(Date));
     expect(Number(payment?.amount ?? 0)).toBe(createResponse.body.data.price);
     expect(completedDriver?.status).toBe('DISPONIBIL');
     expect(completedDriver?.totalRides).toBe(assignedDriver.totalRides + 1);
