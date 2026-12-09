@@ -4,11 +4,15 @@ import { env } from '@/config/env';
 let stripeClient: Stripe | null = null;
 
 export const getStripeClient = () => {
+  if (stripeClient) {
+    return stripeClient;
+  }
+
   if (!env.STRIPE_SECRET_KEY) {
     throw new Error('STRIPE_SECRET_KEY is not configured');
   }
 
-  stripeClient ??= new Stripe(env.STRIPE_SECRET_KEY);
+  stripeClient = new Stripe(env.STRIPE_SECRET_KEY);
   return stripeClient;
 };
 
