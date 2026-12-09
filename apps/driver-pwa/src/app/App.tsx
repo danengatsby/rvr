@@ -11,6 +11,7 @@ import { useDriverRealtime } from '@/hooks/useDriverRealtime';
 import { useGPSBuffer } from '@/hooks/useGPSBuffer';
 import { useNetworkStatus } from '@/hooks/useNetworkStatus';
 import { usePushNotifications } from '@/hooks/usePushNotifications';
+import type { DriverSwMessage } from '@/pwa/constants';
 import { syncDriverServiceWorkerAccessToken } from '@/pwa/service-worker';
 import { apiService } from '@/services/api';
 import { useAuthStore } from '@/store/authStore';
@@ -72,6 +73,20 @@ const DriverWorkspace = ({ networkStatus }: { networkStatus: NetworkStatusState 
     },
     [queryClient]
   );
+
+  useEffect(() => {
+    if (!('serviceWorker' in navigator)) return;
+
+    const handleServiceWorkerMessage = (event: MessageEvent<DriverSwMessage>) => {
+      if (event.data?.type !== 'DRIVER_SW_SYNC_FAILED') return;
+      setActionError(event.data.message);
+      void queryClient.invalidateQueries({ queryKey: ['driver-active-ride'] });
+      void queryClient.invalidateQueries({ queryKey: ['driver-profile'] });
+    };
+
+    navigator.serviceWorker.addEventListener('message', handleServiceWorkerMessage);
+    return () => navigator.serviceWorker.removeEventListener('message', handleServiceWorkerMessage);
+  }, [queryClient]);
 
   const realtime = useDriverRealtime({
     accessToken,

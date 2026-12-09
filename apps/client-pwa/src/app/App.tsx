@@ -168,8 +168,13 @@ const ClientShell = ({ config }: { config: ClientAppConfig }) => {
             profile={profileQuery.data}
             savedAddresses={savedQuery.data ?? []}
             onLogout={() => {
-              clearSession();
-              client.clear();
+              void apiService
+                .logout()
+                .catch(() => undefined)
+                .finally(() => {
+                  clearSession();
+                  client.clear();
+                });
             }}
           />
         ) : null}
@@ -200,8 +205,43 @@ const ClientShell = ({ config }: { config: ClientAppConfig }) => {
 };
 
 const ClientRuntime = () => {
+  const status = useAuthStore((state) => state.status);
   const session = useAuthStore((state) => state.session);
+  const setSession = useAuthStore((state) => state.setSession);
+  const clearSession = useAuthStore((state) => state.clearSession);
+  const completeBootstrap = useAuthStore((state) => state.completeBootstrap);
   const configQuery = useQuery({ queryKey: ['client-config'], queryFn: () => apiService.getConfig(), staleTime: 5 * 60_000 });
+
+  useEffect(() => {
+    // Remove the previous persisted access token from browsers upgrading from older builds.
+    localStorage.removeItem('taxi-client-session');
+    let isMounted = true;
+
+    void apiService
+      .restoreSession()
+      .then((restoredSession) => {
+        if (!isMounted) return;
+        if (restoredSession) {
+          setSession(restoredSession);
+        } else {
+          clearSession();
+        }
+      })
+      .catch(() => {
+        if (isMounted) clearSession();
+      })
+      .finally(() => {
+        if (isMounted) completeBootstrap();
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [clearSession, completeBootstrap, setSession]);
+
+  if (status === 'bootstrapping') {
+    return <div className="app-loading">Se verifică sesiunea...</div>;
+  }
 
   if (!session) {
     return <LoginScreen />;

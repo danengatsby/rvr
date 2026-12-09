@@ -60,7 +60,12 @@ export const reportsRepository = {
 
   async getRevenueSeries(windowStart: Date, nextDay: Date) {
     const rows = await prisma.$queryRaw<RevenueSeriesRow[]>(
-      reportsQueries.revenueSeries(this.getOrganizationId(), windowStart, nextDay)
+      reportsQueries.revenueSeries(
+        this.getOrganizationId(),
+        windowStart,
+        nextDay,
+        getTenantContext()?.timezone ?? 'Europe/Bucharest'
+      )
     );
 
     return rows.map((row) => ({

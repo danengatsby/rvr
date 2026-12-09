@@ -2,7 +2,7 @@ import type { Server, Socket } from 'socket.io';
 import { trackingService } from '@/modules/tracking/tracking.service';
 import { driverLocationsRepository } from '@/repositories/driver-locations.repository';
 import { driverLocationGateway } from '@/websocket/driver-location.gateway';
-import { getAuthenticatedSocketDriverId, getAuthenticatedSocketUser } from '@/websocket/auth';
+import { getAuthenticatedSocketDriverId, getAuthenticatedSocketUser, runWithAuthenticatedSocketTenant } from '@/websocket/auth';
 
 type LocationPayload = {
   driverId: string;
@@ -58,30 +58,32 @@ export const registerLocationHandler = (_io: Server, socket: Socket) => {
       const lng = payload.lng;
 
       try {
-        await driverLocationsRepository.create({
-          driverId,
-          lat,
-          lng,
-          heading:
-            typeof payload.heading === 'number' && Number.isFinite(payload.heading) ? payload.heading : undefined,
-          speedKmh:
-            typeof payload.speed === 'number' && Number.isFinite(payload.speed) ? payload.speed : undefined,
-          accuracyM:
-            typeof payload.accuracy === 'number' && Number.isFinite(payload.accuracy)
-              ? payload.accuracy
-              : undefined,
-        });
+        await runWithAuthenticatedSocketTenant(user, async () => {
+          await driverLocationsRepository.create({
+            driverId,
+            lat,
+            lng,
+            heading:
+              typeof payload.heading === 'number' && Number.isFinite(payload.heading) ? payload.heading : undefined,
+            speedKmh:
+              typeof payload.speed === 'number' && Number.isFinite(payload.speed) ? payload.speed : undefined,
+            accuracyM:
+              typeof payload.accuracy === 'number' && Number.isFinite(payload.accuracy)
+                ? payload.accuracy
+                : undefined,
+          });
 
-        const rideId = await trackingService.findTrackedRideIdByDriverId(driverId);
+          const rideId = await trackingService.findTrackedRideIdByDriverId(driverId);
 
-        driverLocationGateway.emitUpdated({
-          driverId,
-          rideId,
-          lat,
-          lng,
-          heading: payload.heading ?? 0,
+          driverLocationGateway.emitUpdated({
+            driverId,
+            rideId,
+            lat,
+            lng,
+            heading: payload.heading ?? 0,
+          });
+          acknowledge?.({ ok: true });
         });
-        acknowledge?.({ ok: true });
       } catch (error) {
         acknowledge?.({
           ok: false,

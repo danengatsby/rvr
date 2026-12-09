@@ -2,10 +2,13 @@ import type { Server, Socket } from 'socket.io';
 import { DISPATCH_ACCESS_ROLES, DRIVER_STATUSES } from '@taxi/shared';
 import { hasRequiredRole } from '@/modules/auth/rbac.middleware';
 import { dispatchAutoAssignmentService } from '@/modules/dispatch/application/services/auto-assignment.service';
+import { getTenantContext } from '@/middleware/tenant.middleware';
+import { prismaBaseClient } from '@/prisma/client';
 import { driversRepository } from '@/repositories/drivers.repository';
 import type { DriverStatus, UserRole } from '@/types/models.types';
 import { logger } from '@/utils/logger';
-import { getAuthenticatedSocketDriverId, getAuthenticatedSocketUser } from '@/websocket/auth';
+import { getAuthenticatedSocketDriverId, getAuthenticatedSocketUser, runWithAuthenticatedSocketTenant } from '@/websocket/auth';
+import { GLOBAL_DISPATCH_ROOM, getOrganizationDispatchRoom } from '@/websocket/dispatch-rooms';
 
 type SocketAck = {
   ok: boolean;
@@ -38,7 +41,14 @@ export const registerDispatchHandler = (io: Server, socket: Socket) => {
       return;
     }
 
-    socket.join('dispatch-room');
+    if (user.role === 'SUPER_ADMIN') {
+      socket.join(GLOBAL_DISPATCH_ROOM);
+    } else if (user.organizationId) {
+      socket.join(getOrganizationDispatchRoom(user.organizationId));
+    } else {
+      acknowledgeError(nextAcknowledge, 'Utilizatorul nu are o organizație asociată.');
+      return;
+    }
     nextAcknowledge?.({ ok: true });
   });
 
@@ -73,29 +83,57 @@ export const registerDispatchHandler = (io: Server, socket: Socket) => {
       }
 
       try {
-        const driver = await driversRepository.findById(driverId);
+        const updateDriverStatus = async () => {
+          const driver = await driversRepository.findById(driverId);
 
-        if (!driver) {
-          acknowledgeError(acknowledge, 'Șoferul nu a fost găsit.');
-          return;
-        }
-
-        await driversRepository.setAvailability(driverId, status as DriverStatus);
-        if (status === 'DISPONIBIL') {
-          try {
-            await dispatchAutoAssignmentService.assignOldestPendingRide();
-          } catch (error) {
-            logger.error('Auto-assignment failed after dispatch status change', {
-              driverId,
-              error,
-            });
+          if (!driver) {
+            acknowledgeError(acknowledge, 'Șoferul nu a fost găsit.');
+            return;
           }
+
+          await driversRepository.setAvailability(driverId, status as DriverStatus);
+          if (status === 'DISPONIBIL') {
+            try {
+              await dispatchAutoAssignmentService.assignOldestPendingRide();
+            } catch (error) {
+              logger.error('Auto-assignment failed after dispatch status change', {
+                driverId,
+                error,
+              });
+            }
+          }
+
+          const tenantId = getTenantContext()?.organizationId ?? user.organizationId;
+          if (!tenantId) {
+            throw new Error('Șoferul nu are o organizație asociată.');
+          }
+
+          io.to(getOrganizationDispatchRoom(tenantId)).emit('driver:status', {
+            driverId,
+            status,
+          });
+          io.to(GLOBAL_DISPATCH_ROOM).emit('driver:status', { driverId, status });
+          acknowledge?.({ ok: true });
+        };
+
+        if (user.role === 'SUPER_ADMIN') {
+          const targetDriver = await prismaBaseClient.driver.findUnique({
+            where: { id: driverId },
+            select: {
+              organizationId: true,
+              organization: { select: { id: true, plan: true, slug: true } },
+            },
+          });
+
+          if (!targetDriver?.organization) {
+            acknowledgeError(acknowledge, 'Șoferul nu a fost găsit.');
+            return;
+          }
+
+          await runWithAuthenticatedSocketTenant(user, updateDriverStatus, targetDriver.organization);
+        } else {
+          await runWithAuthenticatedSocketTenant(user, updateDriverStatus);
         }
-        io.to('dispatch-room').emit('driver:status', {
-          driverId,
-          status,
-        });
-        acknowledge?.({ ok: true });
       } catch (error) {
         acknowledgeError(
           acknowledge,

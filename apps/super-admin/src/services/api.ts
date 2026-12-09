@@ -121,6 +121,7 @@ export const apiService = {
   async createOrganization(payload: {
     name: string;
     slug: string;
+    timezone?: string;
     plan: OrganizationSummary['plan'];
     billingEmail?: string;
   }): Promise<OrganizationSummary> {
@@ -146,6 +147,7 @@ export const apiService = {
     payload: {
       name?: string;
       slug?: string;
+      timezone?: string;
       plan?: OrganizationSummary['plan'];
       billingEmail?: string;
     }

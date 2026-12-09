@@ -14,6 +14,7 @@ export const OrganizationDetailPage = () => {
   const [form, setForm] = useState({
     name: '',
     slug: '',
+    timezone: 'Europe/Bucharest',
     plan: 'PRO' as PlanType,
     billingEmail: '',
   });
@@ -39,6 +40,7 @@ export const OrganizationDetailPage = () => {
     setForm({
       name: organizationQuery.data.name,
       slug: organizationQuery.data.slug,
+      timezone: organizationQuery.data.timezone,
       plan: organizationQuery.data.plan,
       billingEmail: organizationQuery.data.billingEmail ?? '',
     });
@@ -49,6 +51,7 @@ export const OrganizationDetailPage = () => {
       apiService.updateOrganization(id, {
         name: form.name,
         slug: form.slug,
+        timezone: form.timezone,
         plan: form.plan,
         billingEmail: form.billingEmail.trim() || undefined,
       }),
@@ -99,6 +102,15 @@ export const OrganizationDetailPage = () => {
                   id="org-detail-slug"
                   value={form.slug}
                   onChange={(event) => setForm((current) => ({ ...current, slug: event.target.value.toLowerCase() }))}
+                />
+              </div>
+              <div className="field">
+                <label htmlFor="org-detail-timezone">Fus orar (IANA)</label>
+                <Input
+                  id="org-detail-timezone"
+                  value={form.timezone}
+                  onChange={(event) => setForm((current) => ({ ...current, timezone: event.target.value }))}
+                  placeholder="Europe/Bucharest"
                 />
               </div>
               <div className="field">

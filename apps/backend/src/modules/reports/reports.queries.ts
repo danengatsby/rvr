@@ -25,14 +25,14 @@ export const reportsQueries = {
     `;
   },
 
-  revenueSeries(organizationId: string, windowStart: Date, nextDay: Date) {
+  revenueSeries(organizationId: string, windowStart: Date, nextDay: Date, timeZone = 'Europe/Bucharest') {
     return Prisma.sql`
       SELECT
-        DATE_TRUNC('day', created_at)::date AS "day",
+        DATE_TRUNC('day', created_at AT TIME ZONE ${timeZone})::date AS "day",
         COALESCE(SUM(price)::double precision, 0) AS "revenue"
       FROM rides
       WHERE organization_id = ${organizationId}::uuid AND created_at >= ${windowStart} AND created_at < ${nextDay}
-      GROUP BY DATE_TRUNC('day', created_at)::date
+      GROUP BY DATE_TRUNC('day', created_at AT TIME ZONE ${timeZone})::date
       ORDER BY "day" ASC
     `;
   },

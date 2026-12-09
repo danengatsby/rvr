@@ -8,6 +8,7 @@ import { getRedis } from '@/config/redis';
 import { getRequestContext } from '@/shared/request-context';
 import { ConflictError, DomainError } from '@/shared/domain/domain.error';
 import { notificationsService } from '@/services/notifications.service';
+import { clientRefreshTokenStore } from '@/modules/client/client-refresh-token.store';
 
 export type ClientAccessTokenPayload = {
   id: string;
@@ -47,7 +48,8 @@ type ClientAuthPersistence = {
   client: {
     findFirst: (args: {
       where: {
-        phone: string;
+        phone?: string;
+        id?: string;
         organizationId: string;
       };
     }) => Promise<ClientAuthRecord | null>;
@@ -86,6 +88,7 @@ type ClientAuthServiceDependencies = {
   verifyBlockSeconds: number;
   generateOtpCode: () => string;
   issueAccessToken: (payload: ClientAccessTokenPayload) => string;
+  refreshTokens?: typeof clientRefreshTokenStore;
   now: () => Date;
 };
 
@@ -123,7 +126,7 @@ const ensureRedis = async () => {
 };
 
 const issueClientAccessToken = (payload: ClientAccessTokenPayload) =>
-  jwt.sign(payload, env.JWT_SECRET, {
+  jwt.sign({ ...payload, tokenVersion: 2 }, env.JWT_SECRET, {
     expiresIn: env.CLIENT_JWT_EXPIRES_IN as SignOptions['expiresIn'],
   });
 
@@ -187,9 +190,15 @@ const createClientAuthService = (dependencies: ClientAuthServiceDependencies) =>
     normalizePhoneNumber,
 
     verifyAccessToken(token: string) {
-      const payload = jwt.verify(token, env.JWT_SECRET) as Partial<ClientAccessTokenPayload>;
+      const payload = jwt.verify(token, env.JWT_SECRET) as Partial<ClientAccessTokenPayload> & { tokenVersion?: number };
 
-      if (payload.type !== 'client' || !payload.id || !payload.phone || !payload.organizationId) {
+      if (
+        payload.type !== 'client' ||
+        payload.tokenVersion !== 2 ||
+        !payload.id ||
+        !payload.phone ||
+        !payload.organizationId
+      ) {
         throw new DomainError('Invalid client token', 'CLIENT_TOKEN_INVALID', 401);
       }
 
@@ -403,6 +412,10 @@ const createClientAuthService = (dependencies: ClientAuthServiceDependencies) =>
         organizationId: input.organizationId,
         type: 'client',
       });
+      const refreshToken = await dependencies.refreshTokens?.issue({
+        clientId: client.id,
+        organizationId: input.organizationId,
+      });
 
       await auditEvent({
         action: 'CLIENT_OTP_VERIFIED',
@@ -417,6 +430,7 @@ const createClientAuthService = (dependencies: ClientAuthServiceDependencies) =>
 
       return {
         accessToken,
+        refreshToken,
         client: {
           id: client.id,
           phone: client.phone,
@@ -425,6 +439,57 @@ const createClientAuthService = (dependencies: ClientAuthServiceDependencies) =>
           organizationId: input.organizationId,
         },
       };
+    },
+
+    async refresh(refreshToken: string | undefined, organizationId: string) {
+      if (!refreshToken || !dependencies.refreshTokens) {
+        return null;
+      }
+
+      const currentSession = await dependencies.refreshTokens.resolve(refreshToken);
+      if (!currentSession || currentSession.organizationId !== organizationId) {
+        return null;
+      }
+
+      const rotatedSession = await dependencies.refreshTokens.rotate(refreshToken);
+      if (!rotatedSession) {
+        return null;
+      }
+
+      const client = await dependencies.prismaClient.client.findFirst({
+        where: {
+          id: rotatedSession.session.clientId,
+          organizationId: rotatedSession.session.organizationId,
+        },
+      });
+
+      if (!client) {
+        await dependencies.refreshTokens.revoke(rotatedSession.refreshToken);
+        return null;
+      }
+
+      return {
+        accessToken: dependencies.issueAccessToken({
+          id: client.id,
+          phone: client.phone,
+          name: client.name ?? undefined,
+          email: client.email ?? undefined,
+          organizationId,
+          type: 'client',
+        }),
+        refreshToken: rotatedSession.refreshToken,
+        client: {
+          id: client.id,
+          phone: client.phone,
+          name: client.name ?? undefined,
+          email: client.email ?? undefined,
+          organizationId,
+        },
+      };
+    },
+
+    async revokeRefreshToken(refreshToken?: string) {
+      await dependencies.refreshTokens?.revoke(refreshToken);
     },
   };
 };
@@ -439,6 +504,7 @@ export const clientAuthService = createClientAuthService({
   verifyBlockSeconds: env.CLIENT_OTP_VERIFY_BLOCK_SECONDS,
   generateOtpCode: () => randomInt(100000, 1000000).toString(),
   issueAccessToken: issueClientAccessToken,
+  refreshTokens: clientRefreshTokenStore,
   now: () => new Date(),
 });
 

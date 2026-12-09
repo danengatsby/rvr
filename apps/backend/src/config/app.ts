@@ -57,16 +57,16 @@ export const createApp = () => {
     )
   );
 
-  app.use(tenantMiddleware);
-
-  app.post('/api/payments/webhook', express.raw({ type: 'application/json' }), paymentsController.webhook);
-
   app.use(
     cors({
       origin: env.CORS_ORIGIN.split(',').map((origin: string) => origin.trim()),
       credentials: true,
     })
   );
+  app.use(apiRateLimiter);
+  app.use(tenantMiddleware);
+
+  app.post('/api/payments/webhook', express.raw({ type: 'application/json' }), paymentsController.webhook);
   app.use(
     helmet({
       strictTransportSecurity: false,
@@ -79,7 +79,6 @@ export const createApp = () => {
 
     next();
   });
-  app.use(apiRateLimiter);
   app.use(cookieParser());
   app.use(express.json({ limit: '2mb' }));
   app.use(morgan('combined', { stream: morganStream }));
@@ -115,7 +114,12 @@ export const createApp = () => {
     requirePlan('PRO', 'ENTERPRISE'),
     reportsController.downloadExport
   );
-  app.get('/api/dashboard/summary', authenticate, reportsController.dashboard);
+  app.get(
+    '/api/dashboard/summary',
+    authenticate,
+    requireRoles('SUPER_ADMIN', 'ADMIN', 'DISPATCHER', 'FLEET_MANAGER', 'READ_ONLY'),
+    reportsController.dashboard
+  );
   app.use('/api/dispatch', authenticate, requireRoles('SUPER_ADMIN', 'ADMIN', 'DISPATCHER'), dispatchRouter);
   app.use('/api/vehicles', authenticate, requireRoles('SUPER_ADMIN', 'ADMIN', 'DISPATCHER', 'FLEET_MANAGER'), fleetRouter);
   app.use('/api/drivers', authenticate, requireRoles('SUPER_ADMIN', 'ADMIN', 'DISPATCHER', 'FLEET_MANAGER'), driversRouter);

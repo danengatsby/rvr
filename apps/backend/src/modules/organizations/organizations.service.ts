@@ -14,6 +14,7 @@ const organizationSelect = Prisma.validator<Prisma.OrganizationSelect>()({
   id: true,
   name: true,
   slug: true,
+  timezone: true,
   plan: true,
   isActive: true,
   suspendedAt: true,
@@ -29,6 +30,7 @@ type OrganizationEntity = Prisma.OrganizationGetPayload<{ select: typeof organiz
 type OrganizationWriteInput = {
   name: string;
   slug: string;
+  timezone?: string;
   plan: PlanType;
   billingEmail?: string;
   settings?: Record<string, unknown>;
@@ -51,6 +53,7 @@ const toOrganizationSummary = (organization: OrganizationEntity): OrganizationSu
   id: organization.id,
   name: organization.name,
   slug: organization.slug,
+  timezone: organization.timezone,
   plan: organization.plan,
   isActive: organization.isActive,
   suspendedAt: organization.suspendedAt?.toISOString(),
@@ -120,6 +123,7 @@ const createOrganizationRecord = async (
     data: {
       name: input.name,
       slug: input.slug,
+      timezone: input.timezone,
       plan: input.plan,
       isActive: true,
       suspendedAt: null,
@@ -265,6 +269,7 @@ export const organizationsService = {
       data: {
         name: input.name,
         slug: input.slug,
+        timezone: input.timezone,
         plan: input.plan,
         billingEmail: input.billingEmail,
         settings: toOptionalJson(input.settings),

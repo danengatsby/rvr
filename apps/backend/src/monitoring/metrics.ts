@@ -168,12 +168,17 @@ export const guardMetricsEndpoint = (request: Request, response: Response, next:
     return;
   }
 
-  if (!env.METRICS_TOKEN) {
+  if (!env.METRICS_TOKEN?.trim()) {
+    if (env.NODE_ENV === 'production') {
+      response.status(404).send('Not Found');
+      return;
+    }
+
     next();
     return;
   }
 
-  if (extractMetricsToken(request) !== env.METRICS_TOKEN) {
+  if (extractMetricsToken(request) !== env.METRICS_TOKEN.trim()) {
     response.status(401).send('Unauthorized');
     return;
   }

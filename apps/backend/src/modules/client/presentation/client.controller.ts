@@ -23,6 +23,31 @@ const deletePushSubscriptionSchema = z.object({
   endpoint: z.string().url(),
 });
 
+const clientRefreshCookieName = 'client_refresh_token';
+const clientRefreshCookiePath = '/api/client/auth';
+const clientRefreshCookieMaxAgeMs = (() => {
+  const value = env.CLIENT_REFRESH_TOKEN_EXPIRES_IN;
+  const match = /^([1-9]\d*)([smhd])$/.exec(value);
+  if (!match) return 30 * 24 * 60 * 60 * 1000;
+  const multiplier = { s: 1000, m: 60_000, h: 3_600_000, d: 86_400_000 }[match[2] as 's' | 'm' | 'h' | 'd'];
+  return Number(match[1]) * multiplier;
+})();
+
+const refreshCookieOptions = (request: Request) => ({
+  httpOnly: true,
+  sameSite: 'lax' as const,
+  secure:
+    env.NODE_ENV === 'production' &&
+    (request.secure || request.get('x-forwarded-proto')?.split(',')[0]?.trim().toLowerCase() === 'https'),
+  path: clientRefreshCookiePath,
+  maxAge: clientRefreshCookieMaxAgeMs,
+});
+
+const clearRefreshCookie = (response: Response, request: Request) => {
+  const { maxAge: _maxAge, ...options } = refreshCookieOptions(request);
+  response.clearCookie(clientRefreshCookieName, options);
+};
+
 export const clientController = {
   /** Public: what the app can offer, read at start-up so keys are not baked into the build. */
   config(_request: Request, response: Response) {
@@ -90,13 +115,46 @@ export const clientController = {
   async verifyOtp(request: Request, response: Response, next: NextFunction) {
     try {
       const payload = verifyClientOtpSchema.parse(request.body);
-
-      response.json({
-        data: await clientAuthService.verifyOtp({
-          ...payload,
-          organizationId: request.tenant!.organizationId,
-        }),
+      const session = await clientAuthService.verifyOtp({
+        ...payload,
+        organizationId: request.tenant!.organizationId,
       });
+      const { refreshToken, ...publicSession } = session;
+
+      if (refreshToken) {
+        response.cookie(clientRefreshCookieName, refreshToken, refreshCookieOptions(request));
+      }
+
+      response.json({ data: publicSession });
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  async refresh(request: Request, response: Response, next: NextFunction) {
+    try {
+      const session = await clientAuthService.refresh(
+        request.cookies?.[clientRefreshCookieName],
+        request.tenant!.organizationId
+      );
+
+      if (!session) {
+        response.status(401).json({ message: 'Client session expired' });
+        return;
+      }
+
+      response.cookie(clientRefreshCookieName, session.refreshToken, refreshCookieOptions(request));
+      response.json({ data: { accessToken: session.accessToken, client: session.client } });
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  async logout(request: Request, response: Response, next: NextFunction) {
+    try {
+      await clientAuthService.revokeRefreshToken(request.cookies?.[clientRefreshCookieName]);
+      clearRefreshCookie(response, request);
+      response.json({ data: { loggedOut: true } });
     } catch (error) {
       next(error);
     }

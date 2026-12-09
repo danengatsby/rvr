@@ -34,14 +34,14 @@ const buildExportPayload = async () => {
 const processReportExportJob = async (jobId: string, format: ReportExportFormat, organizationId: string) => {
   const organization = await prismaBaseClient.organization.findUnique({
     where: { id: organizationId, isActive: true },
-    select: { id: true, plan: true, slug: true },
+    select: { id: true, plan: true, slug: true, timezone: true },
   });
   if (!organization) {
     throw new Error('Report export organization is unavailable.');
   }
 
   return runWithTenantContext(
-    { organizationId: organization.id, plan: organization.plan, slug: organization.slug },
+    { organizationId: organization.id, plan: organization.plan, slug: organization.slug, timezone: organization.timezone },
     async () => {
       await exportStatusStore.markProcessing(jobId);
 
@@ -50,7 +50,12 @@ const processReportExportJob = async (jobId: string, format: ReportExportFormat,
       }
 
       const payload = await buildExportPayload();
-      const { downloadUrl } = await reportExportAdapter.render('Revenue export', payload, `${jobId}.pdf`);
+      const { downloadUrl } = await reportExportAdapter.render(
+        'Revenue export',
+        payload,
+        `${jobId}.pdf`,
+        organization.id
+      );
 
       await exportStatusStore.markCompleted(jobId, downloadUrl);
     }
@@ -68,14 +73,14 @@ const markExportFailedAfterRetries = async (job: {
 
   const organization = await prismaBaseClient.organization.findUnique({
     where: { id: job.data.organizationId, isActive: true },
-    select: { id: true, plan: true, slug: true },
+    select: { id: true, plan: true, slug: true, timezone: true },
   });
   if (!organization) {
     throw new Error('Report export organization is unavailable.');
   }
 
   await runWithTenantContext(
-    { organizationId: organization.id, plan: organization.plan, slug: organization.slug },
+    { organizationId: organization.id, plan: organization.plan, slug: organization.slug, timezone: organization.timezone },
     () => exportStatusStore.markFailed(job.data.jobId, error.message)
   );
 };

@@ -1,6 +1,7 @@
 import type { Socket } from 'socket.io';
 import type { AuthenticatedUser } from '@/types/models.types';
 import { authService } from '@/modules/auth/auth.service';
+import { runWithTenantContext, type TenantContext } from '@/middleware/tenant.middleware';
 import { driversRepository } from '@/repositories/drivers.repository';
 
 export type AuthenticatedSocketData = {
@@ -42,7 +43,7 @@ export const resolveSocketIdentity = async (
     return { user };
   }
 
-  const driver = await driversRepository.findByUserId(user.id);
+  const driver = await runWithAuthenticatedSocketTenant(user, () => driversRepository.findByUserId(user.id));
 
   if (!driver) {
     throw new Error('Authenticated driver has no driver profile.');
@@ -90,4 +91,24 @@ export const getAuthenticatedSocketDriverId = (socket: Pick<Socket, 'data'>) => 
   }
 
   return driverId;
+};
+
+export const runWithAuthenticatedSocketTenant = <T>(
+  user: AuthenticatedUser,
+  callback: () => T,
+  tenantOverride?: TenantContext
+) => {
+  const tenant = tenantOverride ?? (user.organizationId
+    ? {
+        organizationId: user.organizationId,
+        plan: user.organizationPlan ?? 'PRO',
+        slug: user.organizationSlug ?? 'default',
+      }
+    : undefined);
+
+  if (!tenant) {
+    throw new Error('Authenticated socket user has no organization context.');
+  }
+
+  return runWithTenantContext(tenant, callback);
 };

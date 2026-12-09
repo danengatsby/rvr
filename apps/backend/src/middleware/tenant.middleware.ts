@@ -10,6 +10,7 @@ export type TenantContext = {
   organizationId: string;
   plan: PlanType;
   slug: string;
+  timezone?: string;
 };
 
 type TenantRequestShape = Pick<Request, 'headers' | 'hostname' | 'method' | 'path'>;
@@ -89,6 +90,7 @@ export const tenantMiddleware = (request: Request, response: Response, next: Nex
         id: true,
         plan: true,
         slug: true,
+        timezone: true,
       },
     });
 
@@ -101,6 +103,7 @@ export const tenantMiddleware = (request: Request, response: Response, next: Nex
       organizationId: organization.id,
       plan: organization.plan,
       slug: organization.slug,
+      timezone: organization.timezone,
     };
 
     request.tenant = tenantContext;

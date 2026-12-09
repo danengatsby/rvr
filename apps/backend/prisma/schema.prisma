@@ -157,6 +157,7 @@ model Organization {
   id                String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   name              String             @db.VarChar(255)
   slug              String             @unique @db.VarChar(120)
+  timezone          String             @default("Europe/Bucharest") @db.VarChar(64)
   plan              PlanType           @default(PRO)
   isActive          Boolean            @default(true) @map("is_active")
   suspendedAt       DateTime?          @map("suspended_at") @db.Timestamptz

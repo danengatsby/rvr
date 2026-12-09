@@ -36,7 +36,7 @@ export interface DashboardReadRepositoryPort {
 
 export interface ReportExportPort {
   queue(jobId: string, format: ReportExportFormat, organizationId: string): Promise<void>;
-  render(title: string, payload: ReportsOverview, fileName: string): Promise<{ downloadUrl: string }>;
+  render(title: string, payload: ReportsOverview, fileName: string, organizationId: string): Promise<{ downloadUrl: string }>;
 }
 
 export interface ReportsExportStatusStorePort {

@@ -1,6 +1,8 @@
 import { useMutation } from '@tanstack/react-query';
 import type { LoginPayload } from '@taxi/shared';
 import { apiService } from '@/services/api';
+import { clearBufferedLocations } from '@/pwa/storage';
+import { clearDriverServiceWorkerQueues, syncDriverServiceWorkerAccessToken } from '@/pwa/service-worker';
 import { useAuthStore } from '@/store/authStore';
 
 export const useAuth = () => {
@@ -26,6 +28,9 @@ export const useAuth = () => {
   const logoutMutation = useMutation({
     mutationFn: () => apiService.logout(),
     onSettled: () => {
+      clearBufferedLocations();
+      void clearDriverServiceWorkerQueues();
+      void syncDriverServiceWorkerAccessToken(null);
       clearSession();
     },
   });

@@ -120,8 +120,8 @@ const resolveLocalPath = (key: string) => {
 };
 
 export const storageService = {
-  getReportFileKey(fileName: string) {
-    return `reports/${fileName}`;
+  getReportFileKey(fileName: string, organizationId?: string) {
+    return organizationId ? `reports/${organizationId}/${fileName}` : `reports/${fileName}`;
   },
 
   getReportDownloadUrl(fileName: string) {

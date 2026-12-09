@@ -15,4 +15,11 @@ export type DriverSwMessage =
     }
   | {
       type: 'DRIVER_SW_REPLAY_QUEUES';
+    }
+  | {
+      type: 'DRIVER_SW_CLEAR_QUEUES';
+    }
+  | {
+      type: 'DRIVER_SW_SYNC_FAILED';
+      message: string;
     };

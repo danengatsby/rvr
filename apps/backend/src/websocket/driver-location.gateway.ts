@@ -1,4 +1,6 @@
 import type { Namespace, Server } from 'socket.io';
+import { getTenantContext } from '@/middleware/tenant.middleware';
+import { GLOBAL_DISPATCH_ROOM, getOrganizationDispatchRoom } from '@/websocket/dispatch-rooms';
 
 const socketServers = new Set<Server>();
 const publicNamespaces = new Set<Namespace>();
@@ -21,8 +23,13 @@ export const driverLocationGateway = {
   },
 
   emitUpdated(payload: { driverId: string; rideId?: string; lat: number; lng: number; heading?: number }) {
+    const organizationId = getTenantContext()?.organizationId;
+
     for (const server of socketServers) {
-      server.to('dispatch-room').emit('driver:location', payload);
+      if (organizationId) {
+        server.to(getOrganizationDispatchRoom(organizationId)).emit('driver:location', payload);
+      }
+      server.to(GLOBAL_DISPATCH_ROOM).emit('driver:location', payload);
     }
 
     if (!payload.rideId) {

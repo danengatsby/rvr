@@ -8,6 +8,8 @@ export const clientRouter = Router();
 
 clientRouter.post('/auth/send-otp', otpSendRateLimiter, clientController.sendOtp);
 clientRouter.post('/auth/verify-otp', otpVerifyRateLimiter, clientController.verifyOtp);
+clientRouter.post('/auth/refresh', clientController.refresh);
+clientRouter.post('/auth/logout', clientController.logout);
 clientRouter.get('/price-estimate', clientController.priceEstimate);
 clientRouter.get('/config', clientController.config);
 clientRouter.use('/places', authenticateClient, createPlacesRouter());

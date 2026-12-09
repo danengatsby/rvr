@@ -1,14 +1,10 @@
 import type { DashboardSummary } from '@/types/models.types';
 import type { DashboardReadRepositoryPort, ReportsDashboardAssemblerPort, ReportsQueryRepositoryPort } from '@/modules/reports/domain/ports';
+import { getTenantContext } from '@/middleware/tenant.middleware';
 import { geoConfigService } from '@/services/geo-config.service';
+import { addDaysToDateKey, getDateKeyInTimeZone, startOfDateKeyInTimeZone } from '@/utils/time-zone';
 
-const formatDateKey = (value: Date) => {
-  const year = value.getFullYear();
-  const month = String(value.getMonth() + 1).padStart(2, '0');
-  const day = String(value.getDate()).padStart(2, '0');
-
-  return `${year}-${month}-${day}`;
-};
+const formatDateKey = (value: Date) => value.toISOString().slice(0, 10);
 
 type Dependencies = {
   reportsRepository: ReportsQueryRepositoryPort;
@@ -21,17 +17,15 @@ export const createDashboardAssembler = ({
 }: Dependencies): ReportsDashboardAssemblerPort => ({
   async buildDashboardSummary(): Promise<DashboardSummary> {
     const mapConfig = await geoConfigService.resolveMapConfig();
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    const timeZone = getTenantContext()?.timezone ?? 'Europe/Bucharest';
+    const todayKey = getDateKeyInTimeZone(new Date(), timeZone);
+    const today = startOfDateKeyInTimeZone(todayKey, timeZone);
 
-    const tomorrow = new Date(today);
-    tomorrow.setDate(today.getDate() + 1);
+    const tomorrow = startOfDateKeyInTimeZone(addDaysToDateKey(todayKey, 1), timeZone);
 
-    const expiringThreshold = new Date(today);
-    expiringThreshold.setDate(expiringThreshold.getDate() + 30);
+    const expiringThreshold = startOfDateKeyInTimeZone(addDaysToDateKey(todayKey, 30), timeZone);
 
-    const revenueWindowStart = new Date(today);
-    revenueWindowStart.setDate(revenueWindowStart.getDate() - 4);
+    const revenueWindowStart = startOfDateKeyInTimeZone(addDaysToDateKey(todayKey, -4), timeZone);
 
     const [kpis, revenueRows, driverMetrics, activeRidesList, drivers, unavailableVehicles] = await Promise.all([
       reportsRepository.getDashboardKpis(today, tomorrow, expiringThreshold),
@@ -46,12 +40,12 @@ export const createDashboardAssembler = ({
     const revenueSeries = [];
 
     for (let offset = 4; offset >= 0; offset -= 1) {
-      const day = new Date(today);
-      day.setDate(today.getDate() - offset);
-      const dayKey = formatDateKey(day);
+      const dayKey = addDaysToDateKey(todayKey, -offset);
 
       revenueSeries.push({
-        label: day.toLocaleDateString('ro-RO', { weekday: 'short' }),
+        label: new Intl.DateTimeFormat('ro-RO', { timeZone, weekday: 'short' }).format(
+          startOfDateKeyInTimeZone(dayKey, timeZone)
+        ),
         revenue: revenueByDay.get(dayKey) ?? 0,
       });
     }

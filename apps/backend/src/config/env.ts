@@ -98,7 +98,8 @@ const envSchema = z.object({
     'test-jwt-secret-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'
   ),
   JWT_EXPIRES_IN: z.string().default('15m'),
-  CLIENT_JWT_EXPIRES_IN: z.string().default('30d'),
+  CLIENT_JWT_EXPIRES_IN: z.string().regex(/^[1-9]\d*[smhd]$/).default('15m'),
+  CLIENT_REFRESH_TOKEN_EXPIRES_IN: z.string().regex(/^[1-9]\d*[smhd]$/).default('30d'),
   REFRESH_TOKEN_EXPIRES_IN: z.string().regex(/^[1-9]\d*[smhd]$/).default('7d'),
   CLIENT_OTP_TTL_SECONDS: z.coerce.number().int().positive().default(300),
   CLIENT_OTP_RESEND_COOLDOWN_SECONDS: z.coerce.number().int().positive().default(60),
@@ -242,6 +243,11 @@ const envSchema = z.object({
 });
 
 const parsedEnv = envSchema.parse(process.env);
+const metricsEnabled = parsedEnv.METRICS_ENABLED ?? parsedEnv.NODE_ENV !== 'production';
+
+if (parsedEnv.NODE_ENV === 'production' && metricsEnabled && !parsedEnv.METRICS_TOKEN?.trim()) {
+  throw new Error('METRICS_TOKEN is required when METRICS_ENABLED=true in production.');
+}
 
 const resolvedEnv = {
   ...parsedEnv,
@@ -253,7 +259,7 @@ const resolvedEnv = {
     parsedEnv.NODE_ENV === 'production' ? false : (parsedEnv.DEMO_DRIVER_LOGIN_ENABLED ?? false),
   FEATURE_MULTI_TENANT: parsedEnv.FEATURE_MULTI_TENANT ?? false,
   FEATURE_SMARTBILL: parsedEnv.FEATURE_SMARTBILL ?? false,
-  METRICS_ENABLED: parsedEnv.METRICS_ENABLED ?? true,
+  METRICS_ENABLED: metricsEnabled,
   MAPS_ALLOW_SYNTHETIC_FALLBACK:
     parsedEnv.MAPS_ALLOW_SYNTHETIC_FALLBACK ?? parsedEnv.NODE_ENV !== 'production',
 };

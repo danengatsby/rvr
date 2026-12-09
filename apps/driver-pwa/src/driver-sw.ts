@@ -5,7 +5,7 @@ import { clientsClaim } from 'workbox-core';
 import { ExpirationPlugin } from 'workbox-expiration';
 import { cleanupOutdatedCaches, precacheAndRoute } from 'workbox-precaching';
 import { registerRoute } from 'workbox-routing';
-import { CacheFirst, NetworkFirst, NetworkOnly, StaleWhileRevalidate } from 'workbox-strategies';
+import { CacheFirst, NetworkOnly, StaleWhileRevalidate } from 'workbox-strategies';
 import type { DriverSwMessage } from '@/pwa/constants';
 import { LOCATION_QUEUE_NAME, STATUS_QUEUE_NAME } from '@/pwa/constants';
 import { readServiceWorkerAccessToken, saveServiceWorkerAccessToken } from '@/pwa/storage';
@@ -17,7 +17,6 @@ declare let self: ServiceWorkerGlobalScope & {
   }>;
 };
 
-const DRIVER_API_CACHE_NAME = 'driver-api-cache-v1';
 const DRIVER_IMAGE_CACHE_NAME = 'driver-images-cache-v1';
 const DRIVER_STYLE_CACHE_NAME = 'driver-style-cache-v1';
 const DRIVER_FONT_CACHE_NAME = 'driver-font-cache-v1';
@@ -30,7 +29,6 @@ precacheAndRoute(self.__WB_MANIFEST);
 cleanupOutdatedCaches();
 
 const allowedCacheNames = new Set([
-  DRIVER_API_CACHE_NAME,
   DRIVER_IMAGE_CACHE_NAME,
   DRIVER_STYLE_CACHE_NAME,
   DRIVER_FONT_CACHE_NAME,
@@ -41,13 +39,59 @@ const replayQueuedRequests = async (queue: Queue) => {
 
   while (entry) {
     try {
-      await fetch(entry.request.clone());
+      let response = await fetch(entry.request.clone(), { credentials: 'include' });
+
+      if (response.status === 401) {
+        const refreshResponse = await fetch('/api/auth/refresh', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { Accept: 'application/json' },
+        });
+        const refreshPayload = refreshResponse.ok
+          ? ((await refreshResponse.json()) as { data?: { accessToken?: unknown } })
+          : null;
+        const accessToken = refreshPayload?.data?.accessToken;
+
+        if (typeof accessToken === 'string' && accessToken.length > 0) {
+          await saveServiceWorkerAccessToken(accessToken);
+          const headers = new Headers(entry.request.headers);
+          headers.set('Authorization', `Bearer ${accessToken}`);
+          const retryRequest = new Request(entry.request.clone(), { headers, credentials: 'include' });
+          response = await fetch(retryRequest);
+        } else {
+          await announceQueuedRequestFailure(
+            'Sesiunea a expirat. Acțiunea offline a fost anulată; autentifică-te și verifică starea cursei.'
+          );
+          entry = await queue.shiftRequest();
+          continue;
+        }
+      }
+
+      if (!response.ok) {
+        if ([408, 425, 429].includes(response.status) || response.status >= 500) {
+          await queue.unshiftRequest(entry);
+          throw new Error(`Retryable queued request response: ${response.status}`);
+        }
+
+        await announceQueuedRequestFailure(
+          `Serverul a respins o acțiune offline (HTTP ${response.status}). Verifică starea cursei înainte să încerci din nou.`
+        );
+      }
     } catch (error) {
-      await queue.unshiftRequest(entry);
+      if (!(error instanceof Error && error.message.startsWith('Retryable queued request response:'))) {
+        await queue.unshiftRequest(entry);
+      }
       throw error;
     }
 
     entry = await queue.shiftRequest();
+  }
+};
+
+const announceQueuedRequestFailure = async (message: string) => {
+  const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+  for (const client of windows) {
+    client.postMessage({ type: 'DRIVER_SW_SYNC_FAILED', message } satisfies DriverSwMessage);
   }
 };
 
@@ -119,28 +163,18 @@ const postRideAction = async (rideId: string, action: 'accept' | 'reject') => {
     throw new Error('Missing service worker access token.');
   }
 
-  await fetch(`/api/driver/rides/${rideId}/${action}`, {
+  const response = await fetch(`/api/driver/rides/${rideId}/${action}`, {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${accessToken}`,
     },
     credentials: 'include',
   });
-};
 
-registerRoute(
-  ({ url, request }) => request.method === 'GET' && url.origin === self.location.origin && url.pathname.startsWith('/api/driver'),
-  new NetworkFirst({
-    cacheName: DRIVER_API_CACHE_NAME,
-    networkTimeoutSeconds: 5,
-    plugins: [
-      new ExpirationPlugin({
-        maxEntries: 50,
-        maxAgeSeconds: 5 * 60,
-      }),
-    ],
-  })
-);
+  if (!response.ok) {
+    throw new Error(`Ride action failed with HTTP ${response.status}.`);
+  }
+};
 
 registerRoute(
   ({ url, request }) =>
@@ -251,6 +285,13 @@ self.addEventListener('message', (event: ExtendableMessageEvent) => {
   if (message.type === 'DRIVER_SW_REPLAY_QUEUES') {
     event.waitUntil(
       Promise.all([replayQueuedRequests(locationQueue), replayQueuedRequests(statusQueue)]).catch(() => undefined)
+    );
+    return;
+  }
+
+  if (message.type === 'DRIVER_SW_CLEAR_QUEUES') {
+    event.waitUntil(
+      Promise.all([locationQueue.clear(), statusQueue.clear(), saveServiceWorkerAccessToken(null)])
     );
   }
 });

@@ -20,3 +20,7 @@ export const syncDriverServiceWorkerAccessToken = async (accessToken: string | n
     accessToken,
   });
 };
+
+export const clearDriverServiceWorkerQueues = async () => {
+  await postMessageToRegistration({ type: 'DRIVER_SW_CLEAR_QUEUES' });
+};

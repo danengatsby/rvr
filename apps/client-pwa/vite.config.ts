@@ -47,7 +47,7 @@ export default defineConfig(({ mode }) => {
     },
     server: {
       host: '0.0.0.0',
-      port: 5176,
+      port: 5175,
       allowedHosts,
       proxy: {
         '/api': {

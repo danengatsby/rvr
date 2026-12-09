@@ -12,6 +12,7 @@ import { reportsQueryRepositoryAdapter } from '@/modules/reports/infrastructure/
 import { createDashboardAssembler } from '@/modules/reports/infrastructure/services/dashboard-assembler.adapter';
 import { exportStatusStore } from '@/modules/reports/infrastructure/services/export-status.store';
 import { reportExportAdapter } from '@/modules/reports/infrastructure/services/report-export.adapter';
+import { reportExportsRepository } from '@/repositories/report-exports.repository';
 import { storageService } from '@/services/storage.service';
 
 const dashboardAssembler = createDashboardAssembler({
@@ -103,7 +104,29 @@ export const reportsController = {
         return;
       }
 
-      const file = await storageService.downloadFile(storageService.getReportFileKey(fileName));
+      const organizationId = request.tenant?.organizationId;
+      const exportId = fileName.endsWith('.pdf') ? fileName.slice(0, -4) : '';
+      if (!organizationId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(exportId)) {
+        response.status(404).json({ message: 'Export file not found' });
+        return;
+      }
+
+      const exportRecord = await reportExportsRepository.findById(exportId);
+      if (!exportRecord || exportRecord.status !== 'COMPLETED') {
+        response.status(404).json({ message: 'Export file not found' });
+        return;
+      }
+
+      let file: Awaited<ReturnType<typeof storageService.downloadFile>>;
+      try {
+        file = await storageService.downloadFile(storageService.getReportFileKey(fileName, organizationId));
+      } catch (error) {
+        // Keep exports created before organization-scoped storage keys readable after deployment.
+        if (!(error instanceof Error) || error.message !== 'Stored file not found') {
+          throw error;
+        }
+        file = await storageService.downloadFile(storageService.getReportFileKey(fileName));
+      }
 
       response.setHeader('Content-Type', file.contentType);
       response.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);

@@ -22,10 +22,10 @@ export const reportExportAdapter: ReportExportPort = {
     );
   },
 
-  async render(title, payload, fileName) {
+  async render(title, payload, fileName, organizationId) {
     try {
       const pdfBuffer = await pdfService.generateReport(title, payload);
-      const key = storageService.getReportFileKey(fileName);
+      const key = storageService.getReportFileKey(fileName, organizationId);
 
       await storageService.uploadFile({
         key,

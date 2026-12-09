@@ -20,7 +20,28 @@ import { useAuthStore } from '@/store/authStore';
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL ?? '',
+  withCredentials: true,
 });
+
+const refreshClient = axios.create({
+  baseURL: import.meta.env.VITE_API_URL ?? '',
+  withCredentials: true,
+});
+
+let refreshPromise: Promise<ClientAuthSession | null> | null = null;
+
+const refreshClientSession = () => {
+  if (!refreshPromise) {
+    refreshPromise = refreshClient
+      .post<{ data: ClientAuthSession }>('/api/client/auth/refresh')
+      .then((response) => response.data.data)
+      .catch(() => null)
+      .finally(() => {
+        refreshPromise = null;
+      });
+  }
+  return refreshPromise;
+};
 
 api.interceptors.request.use((config) => {
   const token = useAuthStore.getState().session?.accessToken;
@@ -36,8 +57,28 @@ api.interceptors.request.use((config) => {
 // leaving every screen failing.
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
-    if (axios.isAxiosError(error) && error.response?.status === 401 && useAuthStore.getState().session) {
+  async (error) => {
+    const originalRequest = axios.isAxiosError(error)
+      ? (error.config as (typeof error.config & { _clientRetry?: boolean }) | undefined)
+      : undefined;
+
+    if (
+      axios.isAxiosError(error) &&
+      error.response?.status === 401 &&
+      originalRequest &&
+      !originalRequest._clientRetry &&
+      !originalRequest.url?.includes('/api/client/auth/refresh') &&
+      !originalRequest.url?.includes('/api/client/auth/verify-otp')
+    ) {
+      originalRequest._clientRetry = true;
+      const session = await refreshClientSession();
+      if (session) {
+        useAuthStore.getState().setSession(session);
+        originalRequest.headers = originalRequest.headers ?? {};
+        originalRequest.headers.Authorization = `Bearer ${session.accessToken}`;
+        return api(originalRequest);
+      }
+
       useAuthStore.getState().clearSession();
     }
 
@@ -68,6 +109,22 @@ export type RideRouteInput = {
 };
 
 export const apiService = {
+  async restoreSession(): Promise<ClientAuthSession | null> {
+    const session = await refreshClientSession();
+    if (session) {
+      useAuthStore.getState().setSession(session);
+    }
+    return session;
+  },
+
+  async logout(): Promise<void> {
+    try {
+      await refreshClient.post('/api/client/auth/logout');
+    } finally {
+      useAuthStore.getState().clearSession();
+    }
+  },
+
   async getConfig(): Promise<ClientAppConfig> {
     try {
       const response = await api.get<{ data: ClientAppConfig }>('/api/client/config');
