@@ -29,6 +29,8 @@ Requirements: Node.js 20+, npm 11+, and Docker Compose.
 
 The dispatch dashboard is at `http://localhost:8080` and the driver app is at `http://localhost:8081`. The compose stack starts PostgreSQL, Redis, MinIO, the API, workers, and those two web apps.
 
+The production super-admin app is served at `https://rvrtaxi.site/super-admin/`. Build it for that path with `VITE_BASE_PATH=/super-admin/ npm run build --workspace=@taxi/super-admin`.
+
 To run the client PWA or super-admin locally against the API, install dependencies with `npm ci`, then start the desired workspace, for example:
 
 ```sh

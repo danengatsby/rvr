@@ -8,6 +8,7 @@ export default defineConfig(({ mode }) => {
   const allowedHosts = ['rvrtaxi.site', 'www.rvrtaxi.site'];
 
   return {
+    base: env.VITE_BASE_PATH || '/',
     plugins: [react()],
     resolve: {
       alias: {
